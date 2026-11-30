@@ -450,24 +450,31 @@ function renderCatalog() {
   });
 }
 
+async function fetchJsonArray(url) {
+  const response = await fetch(url, { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  const data = await response.json();
+  if (!Array.isArray(data)) {
+    throw new Error('games.json must contain an array of game entries.');
+  }
+  return data;
+}
+
 async function initCatalog() {
   state.isLoading = true;
   state.errorMessage = '';
   renderCatalog();
 
   try {
-    let response = await fetch('./games.json', { cache: 'no-store' });
-    state.publicPrefix = './';
-    if (!response.ok) {
-      response = await fetch('./public/games.json', { cache: 'no-store' });
+    let data;
+    try {
+      data = await fetchJsonArray('./games.json');
+      state.publicPrefix = './';
+    } catch {
+      data = await fetchJsonArray('./public/games.json');
       state.publicPrefix = './public/';
-    }
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    const data = await response.json();
-    if (!Array.isArray(data)) {
-      throw new Error('games.json must contain an array of game entries.');
     }
     state.games = data;
     state.isLoading = false;
