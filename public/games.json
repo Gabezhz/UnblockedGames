@@ -1,13 +1,13 @@
 [
   {
-    "id": "cork7-skiing-game",
-    "title": "Cork7 Skiing Game",
+    "id": "alpine-cork-720",
+    "title": "Alpine Cork 720",
     "category": "Arcade",
-    "controls": "Keyboard / Gamepad",
-    "description": "Carve down snowy slopes, hit jumps, and pull off clean corkscrew tricks.",
+    "controls": "Arrows / WASD + Space Tricks",
+    "description": "Carve down procedural alpine slopes, hit slalom gates, and launch off ramps to spin Cork 360 and 720 tricks—hosted directly inside PlayDeck.",
     "thumbnail": "",
     "svgType": "skiing",
     "featured": true,
-    "iframe": "<iframe src=\"/game/\" title=\"Cork7 skiing game\" allow=\"fullscreen; gamepad; autoplay\" loading=\"eager\" referrerpolicy=\"strict-origin-when-cross-origin\" data-astro-cid-j7pv25f6=\"\"></iframe>"
+    "iframe": "<iframe src=\"./games/cork-ski.html\" title=\"Alpine Cork 720\" allow=\"fullscreen; gamepad; autoplay\" loading=\"eager\" referrerpolicy=\"strict-origin-when-cross-origin\"></iframe>"
   }
 ]
