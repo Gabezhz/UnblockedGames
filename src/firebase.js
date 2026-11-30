@@ -7,11 +7,13 @@ import {
   signOut,
 } from 'firebase/auth';
 import {
+  addDoc,
   collection,
   deleteDoc,
   doc,
   getDoc,
   getDocFromServer,
+  getDocs,
   getFirestore,
   onSnapshot,
   query,
@@ -265,5 +267,150 @@ export async function deleteCloudGameProgress(uid, gameId) {
     await deleteDoc(doc(db, 'users', uid, 'gameProgress', gameId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, docPath);
+  }
+}
+
+// Social & Friends
+export function subscribeFriends(uid, onData) {
+  const path = `users/${uid}/friends`;
+  const q = collection(db, 'users', uid, 'friends');
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = [];
+      snapshot.forEach((d) => items.push(d.data()));
+      onData(items);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
+}
+
+export async function addFriend(uid, friendUid, friendName) {
+  if (!uid || !friendUid || !VALID_ID_RE.test(friendUid) || uid === friendUid) {
+    throw new Error('Invalid friend ID.');
+  }
+  const path = `users/${uid}/friends/${friendUid}`;
+  const ref = doc(db, 'users', uid, 'friends', friendUid);
+  try {
+    await setDoc(ref, {
+      friendUid,
+      displayName: clampString(friendName, 48) || 'Friend',
+      status: 'accepted',
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function removeFriend(uid, friendUid) {
+  if (!uid || !friendUid) return;
+  const path = `users/${uid}/friends/${friendUid}`;
+  try {
+    await deleteDoc(doc(db, 'users', uid, 'friends', friendUid));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function fetchUserPublicProfile(friendUid) {
+  if (!friendUid || !VALID_ID_RE.test(friendUid)) return null;
+  const path = `users/${friendUid}`;
+  try {
+    const snap = await getDoc(doc(db, 'users', friendUid));
+    return snap.exists() ? snap.data() : null;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+export async function fetchFriendProgress(friendUid) {
+  if (!friendUid || !VALID_ID_RE.test(friendUid)) return [];
+  const path = `users/${friendUid}/gameProgress`;
+  try {
+    const q = query(collection(db, 'users', friendUid, 'gameProgress'), where('uid', '==', friendUid));
+    const snap = await getDocs(q);
+    const items = [];
+    snap.forEach((d) => items.push(d.data()));
+    return items;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+// Chat & Group Chats
+export function subscribeChats(uid, onData) {
+  const path = 'chats';
+  const q = query(collection(db, 'chats'), where('members', 'array-contains', uid));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = [];
+      snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => {
+        const aMs = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : 0;
+        const bMs = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : 0;
+        return bMs - aMs;
+      });
+      onData(items);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
+}
+
+export async function createChatRoom(members, isGroup, groupName) {
+  const path = 'chats';
+  try {
+    const ref = await addDoc(collection(db, 'chats'), {
+      members,
+      isGroup: Boolean(isGroup),
+      groupName: clampString(groupName, 64),
+      updatedAt: serverTimestamp(),
+    });
+    return ref.id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export function subscribeMessages(chatId, onData) {
+  const path = `chats/${chatId}/messages`;
+  const q = query(collection(db, 'chats', chatId, 'messages'));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items = [];
+      snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => {
+        const aMs = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const bMs = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return aMs - bMs;
+      });
+      onData(items);
+    },
+    (error) => {
+      handleFirestoreError(error, OperationType.LIST, path);
+    }
+  );
+}
+
+export async function sendMessage(chatId, senderUid, senderName, text) {
+  const path = `chats/${chatId}/messages`;
+  try {
+    await addDoc(collection(db, 'chats', chatId, 'messages'), {
+      senderUid,
+      senderName: clampString(senderName, 48) || 'User',
+      text: clampString(text, 1000),
+      createdAt: serverTimestamp(),
+    });
+    await updateDoc(doc(db, 'chats', chatId), {
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
   }
 }
