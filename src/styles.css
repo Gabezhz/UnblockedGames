@@ -164,11 +164,16 @@ input {
   border: 1px solid transparent;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background-color: var(--accent-amber-hover);
 }
 
-.btn-primary:active,
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary:active:not(:disabled),
 .btn-secondary:active,
 .btn-ghost:active {
   transform: scale(0.98);

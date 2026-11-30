@@ -1,84 +1,13 @@
 [
   {
-    "id": "grid-viper",
-    "title": "Grid Viper",
+    "id": "cork7-skiing-game",
+    "title": "Cork7 Skiing Game",
     "category": "Arcade",
-    "controls": "Arrow Keys / WASD",
-    "description": "Steer the geometric serpent across the grid, chain golden orbs for combo points, and avoid your own tail.",
-    "thumbnail": "./src/assets/images/cover_grid_viper_1796059104534.jpg",
+    "controls": "Keyboard / Gamepad",
+    "description": "Carve down snowy slopes, hit jumps, and pull off clean corkscrew tricks.",
+    "thumbnail": "",
+    "svgType": "skiing",
     "featured": true,
-    "iframe": "<iframe src=\"./games/snake.html\" title=\"Grid Viper\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
-  },
-  {
-    "id": "prism-breaker",
-    "title": "Prism Breaker",
-    "category": "Arcade",
-    "controls": "Mouse / Left & Right Arrows",
-    "description": "Deflect the energy sphere off your paddle to shatter layered glass bricks across three escalating stages.",
-    "thumbnail": "./src/assets/images/cover_prism_breaker_1796059105556.jpg",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/breakout.html\" title=\"Prism Breaker\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
-  },
-  {
-    "id": "tile-merge-2048",
-    "title": "2048 Merge",
-    "category": "Puzzle",
-    "controls": "Arrow Keys / Swipe",
-    "description": "Slide matching numbered ceramic tiles together to double their value and reach the elusive 2048 tile.",
-    "thumbnail": "./src/assets/images/cover_tile_merge_1796059105047.jpg",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/2048.html\" title=\"2048 Merge\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
-  },
-  {
-    "id": "orbit-dodge",
-    "title": "Orbit Dodge",
-    "category": "Arcade",
-    "controls": "WASD + Spacebar",
-    "description": "Pilot your triangular starfighter through drifting asteroid belts and blast incoming rocks into dust.",
-    "thumbnail": "./src/assets/images/cover_orbit_dodge_1796059106194.jpg",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/asteroids.html\" title=\"Orbit Dodge\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
-  },
-  {
-    "id": "block-stack",
-    "title": "Block Stack",
-    "category": "Puzzle",
-    "controls": "Arrows + Space Hard Drop",
-    "description": "Rotate and lock falling geometric tetrominoes into solid horizontal rows with next-piece preview.",
-    "thumbnail": "./src/assets/images/cover_block_stack_1796059106814.jpg",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/tetris.html\" title=\"Block Stack\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
-  },
-  {
-    "id": "paddle-rally",
-    "title": "Paddle Rally",
-    "category": "Classic",
-    "controls": "Mouse / W & S Keys",
-    "description": "Outmaneuver the CPU opponent in a crisp, fast-paced table rally with angled returns and speed-ups.",
-    "thumbnail": "./src/assets/images/cover_paddle_rally_1796059107301.jpg",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/pong.html\" title=\"Paddle Rally\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
-  },
-  {
-    "id": "sky-hopper",
-    "title": "Sky Hopper",
-    "category": "Arcade",
-    "controls": "Space / Click / Tap",
-    "description": "Pulse your thruster through narrow vertical skyway gates in a crisp one-button precision flight run.",
-    "thumbnail": "",
-    "svgType": "hopper",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/skyhopper.html\" title=\"Sky Hopper\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
-  },
-  {
-    "id": "mine-grid",
-    "title": "Mine Grid",
-    "category": "Classic",
-    "controls": "Click Reveal / Right-Click Flag",
-    "description": "Deduce hidden hazard cells using numbered proximity clues across Beginner, Intermediate, and Expert boards.",
-    "thumbnail": "",
-    "svgType": "mines",
-    "featured": false,
-    "iframe": "<iframe src=\"./games/minesweeper.html\" title=\"Mine Grid\" loading=\"lazy\" allow=\"fullscreen\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"/game/\" title=\"Cork7 skiing game\" allow=\"fullscreen; gamepad; autoplay\" loading=\"eager\" referrerpolicy=\"strict-origin-when-cross-origin\" data-astro-cid-j7pv25f6=\"\"></iframe>"
   }
 ]

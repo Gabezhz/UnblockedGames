@@ -92,11 +92,32 @@ function createIframeFromJsonString(iframeHtml, fallbackTitle) {
   iframe.title = parsedIframe.getAttribute('title') || fallbackTitle || 'Game Frame';
   iframe.setAttribute('allowfullscreen', '');
   iframe.setAttribute('allow', parsedIframe.getAttribute('allow') || 'fullscreen');
-  iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock');
+  const referrerPolicy = parsedIframe.getAttribute('referrerpolicy');
+  if (referrerPolicy) {
+    iframe.setAttribute('referrerpolicy', referrerPolicy);
+  }
+  const loading = parsedIframe.getAttribute('loading');
+  if (loading) {
+    iframe.setAttribute('loading', loading);
+  }
   return iframe;
 }
 
 function getSvgFallbackMarkup(svgType, title) {
+  if (svgType === 'skiing') {
+    return `
+      <div class="game-thumb-fallback">
+        <svg width="84" height="64" viewBox="0 0 84 64" fill="none" aria-hidden="true">
+          <path d="M8 52 L34 20 L48 34 L60 18 L76 52 Z" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+          <path d="M12 52 Q36 40 72 48" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="42" cy="24" r="5" fill="#F8FAFC"/>
+          <path d="M34 32 L46 28 L52 36" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>${escapeHtml(title)}</span>
+      </div>
+    `;
+  }
+
   if (svgType === 'hopper') {
     return `
       <div class="game-thumb-fallback">
@@ -281,16 +302,30 @@ function launchRandomGame() {
 
 function renderHero() {
   const featured = state.games.find((g) => g.featured) || state.games[0];
-  if (!featured) return;
+  if (!featured) {
+    els.heroSection.classList.add('is-hidden');
+    return;
+  }
+
+  if (!state.currentGameId) {
+    els.heroSection.classList.remove('is-hidden');
+  }
 
   els.heroTitle.textContent = featured.title;
-  els.heroDescription.textContent = featured.description;
+  els.heroDescription.textContent = featured.description || '';
   els.heroPlayBtn.textContent = `Play ${featured.title}`;
-  els.heroControlsHint.textContent = `${featured.category} · ${featured.controls}`;
+  els.heroControlsHint.textContent = [featured.category, featured.controls].filter(Boolean).join(' · ');
 
   if (featured.thumbnail) {
+    els.heroMediaTrigger.innerHTML = '';
     els.heroImage.src = featured.thumbnail;
     els.heroImage.alt = `${featured.title} cover artwork`;
+    els.heroImage.classList.remove('is-hidden');
+    els.heroMediaTrigger.appendChild(els.heroImage);
+  } else {
+    els.heroImage.removeAttribute('src');
+    els.heroImage.classList.add('is-hidden');
+    els.heroMediaTrigger.innerHTML = getSvgFallbackMarkup(featured.svgType, featured.title);
   }
 
   const triggerPlay = () => launchGame(featured.id);
@@ -320,6 +355,18 @@ function renderCatalog() {
 
   const filtered = getFilteredGames();
   els.footerGameCount.textContent = String(state.games.length);
+  els.randomBtn.disabled = state.games.length === 0;
+
+  if (state.games.length === 0) {
+    els.catalogStatus.textContent = '0 games in catalog';
+    els.gamesGrid.innerHTML = `
+      <div class="empty-state">
+        <h2>No games added yet</h2>
+        <p>Add game objects with an iframe tag to games.json to display them here.</p>
+      </div>
+    `;
+    return;
+  }
 
   if (state.activeCategory === 'all' && !state.searchQuery.trim()) {
     els.catalogStatus.textContent = `Showing all ${filtered.length} games`;
