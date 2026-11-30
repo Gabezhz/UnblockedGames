@@ -9,5 +9,16 @@
     "svgType": "skiing",
     "featured": true,
     "iframe": "<iframe src=\"https://nisu.io/embed/cork7/\" title=\"Play Cork7 on Nisu\" width=\"960\" height=\"680\" style=\"width:100%;max-width:960px;height:680px;border:0\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad; clipboard-write\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "cork7-test",
+    "title": "Cork7 (TEST)",
+    "category": "Arcade",
+    "controls": "Keyboard / Mouse",
+    "description": "Direct cork7.com iframe test entry.",
+    "thumbnail": "",
+    "svgType": "skiing",
+    "featured": false,
+    "iframe": "<iframe src=\"https://cork7.com/\" width=\"100%\" height=\"600\" frameborder=\"0\" allowfullscreen></iframe>"
   }
 ]
