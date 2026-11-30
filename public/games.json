@@ -2,23 +2,2840 @@
   {
     "id": "cork7",
     "title": "Cork7",
-    "category": "Arcade",
+    "provider": "Nisu",
+    "category": "Skiing",
+    "categories": [
+      "skiing",
+      "sports",
+      "arcade"
+    ],
     "controls": "Keyboard / Gamepad",
-    "description": "Carve down snowy slopes and land corkscrew tricks in Cork7.",
+    "description": "Carve down snowy slopes and land corkscrew tricks in 3D freestyle skiing.",
     "thumbnail": "",
     "svgType": "skiing",
     "featured": true,
-    "iframe": "<iframe src=\"https://nisu.io/embed/cork7/\" title=\"Play Cork7 on Nisu\" width=\"960\" height=\"680\" style=\"width:100%;max-width:960px;height:680px;border:0\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad; clipboard-write\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>"
+    "popular": true,
+    "iframe": "<iframe src=\"https://nisu.io/embed/cork7/\" title=\"Play Cork7 on Nisu\" width=\"960\" height=\"680\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad; clipboard-write\" referrerpolicy=\"strict-origin-when-cross-origin\" allowfullscreen></iframe>"
   },
   {
-    "id": "cork7-test",
-    "title": "Cork7 (TEST)",
+    "id": "ua-orbit-brake",
+    "title": "Orbit Brake",
+    "provider": "Upload Arcade",
     "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
     "controls": "Keyboard / Mouse",
-    "description": "Direct cork7.com iframe test entry.",
+    "description": "One-Button Gravity Game. Hold to thrust, release to fall.",
     "thumbnail": "",
-    "svgType": "skiing",
-    "featured": false,
-    "iframe": "<iframe src=\"https://cork7.com/\" width=\"100%\" height=\"600\" frameborder=\"0\" allowfullscreen></iframe>"
+    "svgType": "arcade",
+    "popular": true,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/orbit-brake\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-parcel-panic",
+    "title": "Parcel Panic",
+    "provider": "Upload Arcade",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual",
+      "action"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Parcel PanicParcel PanicColor Sorting Game. Sort the belt before it overflows.",
+    "thumbnail": "",
+    "svgType": "arcade",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/parcel-panic\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-lantern-lines",
+    "title": "Lantern Lines",
+    "provider": "Upload Arcade",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Lantern LinesLantern LinesConnect-the-Dots Flow Puzzle. Connect every pair without crossing.",
+    "thumbnail": "",
+    "svgType": "puzzle",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/lantern-lines\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-cloud-courier",
+    "title": "Cloud Courier",
+    "provider": "Upload Arcade",
+    "category": "Adventure",
+    "categories": [
+      "adventure",
+      "casual",
+      "arcade"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Cloud CourierCloud CourierOne-Button Flying Game. One button. Keep the courier airborne.",
+    "thumbnail": "",
+    "svgType": "adventure",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/cloud-courier\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-pocket-reactor",
+    "title": "Pocket Reactor",
+    "provider": "Upload Arcade",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "simulation",
+      "puzzle"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Pocket ReactorPocket ReactorReactor Strategy Game. Balance the grid before it melts down.",
+    "thumbnail": "",
+    "svgType": "strategy",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/pocket-reactor\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-signal-garden",
+    "title": "Signal Garden",
+    "provider": "Upload Arcade",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Simon-Style Memory Game. Watch the colors, repeat the pattern.",
+    "thumbnail": "",
+    "svgType": "puzzle",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/signal-garden\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-tiny-turrets",
+    "title": "Tiny Turrets",
+    "provider": "Upload Arcade",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "action"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Tiny TurretsTiny TurretsTower Defense Game. Place turrets, hold the lane.",
+    "thumbnail": "",
+    "svgType": "strategy",
+    "popular": true,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/tiny-turrets\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-color-relay",
+    "title": "Color Relay",
+    "provider": "Upload Arcade",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Color RelayColor RelayColor Switch Reflex Game. Match the gate, switch in time.",
+    "thumbnail": "",
+    "svgType": "arcade",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/color-relay\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-higher-or-lower",
+    "title": "Higher or Lower",
+    "provider": "Upload Arcade",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "puzzle"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Higher or LowerHigher or LowerHigh-Low Card Game. Call the next card. Keep the streak alive.",
+    "thumbnail": "",
+    "svgType": "casual",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/higher-or-lower\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-codebreaker",
+    "title": "Codebreaker",
+    "provider": "Upload Arcade",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Mastermind-Style Codebreaker Game. Crack the hidden color code in ten guesses.",
+    "thumbnail": "",
+    "svgType": "puzzle",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/codebreaker\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-slide-fifteen",
+    "title": "Slide Fifteen",
+    "provider": "Upload Arcade",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Slide FifteenSlide Fifteen15-Puzzle Sliding Tile Game. Slide the tiles back into order.",
+    "thumbnail": "",
+    "svgType": "puzzle",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/slide-fifteen\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-lamp-grid",
+    "title": "Lamp Grid",
+    "provider": "Upload Arcade",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Lights Out-Style Logic Puzzle. Every press flips its neighbours. Switch them all off.",
+    "thumbnail": "",
+    "svgType": "puzzle",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/lamp-grid\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "ua-flip-pairs",
+    "title": "Flip Pairs",
+    "provider": "Upload Arcade",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Flip PairsFlip PairsMemory Matching Card Game. Flip two cards. Remember where the pairs hide.",
+    "thumbnail": "",
+    "svgType": "puzzle",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.uploadarcade.com/embed/flip-pairs\" width=\"100%\" height=\"520\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-2048",
+    "title": "2048",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "tags": [
+      "numbers",
+      "sliding",
+      "logic",
+      "classic"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Slide numbered tiles, merge matching pairs and chase the impossible 2048 tile.",
+    "thumbnail": "https://playbolt.app/assets/shots/2048.webp?v=31066",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/2048/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-hextris",
+    "title": "Hextris",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "arcade"
+    ],
+    "tags": [
+      "hexagon",
+      "falling blocks",
+      "reaction",
+      "fast"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "A hyperactive hexagonal twist on Tetris — rotate the ring and clear color chains before the stack spills.",
+    "thumbnail": "https://playbolt.app/assets/shots/hextris.webp?v=29786",
+    "popular": true,
+    "iframe": "<iframe src=\"https://playbolt.app/play/hextris/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-astray",
+    "title": "Astray",
+    "provider": "PlayBolt",
+    "category": "Adventure",
+    "categories": [
+      "adventure",
+      "puzzle"
+    ],
+    "tags": [
+      "maze",
+      "3d",
+      "webgl",
+      "exploration"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Guide a rolling marble through a neon 3D maze and find the exit before the clock runs out.",
+    "thumbnail": "https://playbolt.app/assets/shots/astray.webp?v=48342",
+    "popular": true,
+    "iframe": "<iframe src=\"https://playbolt.app/play/astray/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-tetris",
+    "title": "Tetris",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "arcade"
+    ],
+    "tags": [
+      "blocks",
+      "classic",
+      "stacking",
+      "retro"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "The falling-block classic, rebuilt in clean JavaScript. Stack, rotate and clear lines.",
+    "thumbnail": "https://playbolt.app/assets/shots/tetris.webp?v=19090",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/tetris/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-breakout",
+    "title": "Breakout",
+    "provider": "PlayBolt",
+    "category": "Arcade",
+    "categories": [
+      "arcade"
+    ],
+    "tags": [
+      "bricks",
+      "paddle",
+      "retro",
+      "classic"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Bounce a ball off your paddle and demolish every brick on screen.",
+    "thumbnail": "https://playbolt.app/assets/shots/breakout.webp?v=32840",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/breakout/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-floppy-bird",
+    "title": "Floppy Bird",
+    "provider": "PlayBolt",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "tags": [
+      "one button",
+      "reflex",
+      "pipes",
+      "hard"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "One button, endless pipes. Tap to flap and see how long you survive.",
+    "thumbnail": "https://playbolt.app/assets/shots/floppy-bird.webp?v=18664",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/floppy-bird/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-t-rex-runner",
+    "title": "T-Rex Runner",
+    "provider": "PlayBolt",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "tags": [
+      "endless runner",
+      "dinosaur",
+      "one button",
+      "retro"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "The offline dinosaur, playable any time. Jump cacti and duck under pterodactyls.",
+    "thumbnail": "https://playbolt.app/assets/shots/t-rex-runner.webp?v=47172",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/t-rex-runner/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-tower-game",
+    "title": "Tower Game",
+    "provider": "PlayBolt",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "tags": [
+      "stacking",
+      "timing",
+      "one button",
+      "high score"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Stack blocks as high as you can. One mistimed tap and the tower topples.",
+    "thumbnail": "https://playbolt.app/assets/shots/tower-game.webp?v=32372",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/tower-game/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-duck-hunt",
+    "title": "Duck Hunt",
+    "provider": "PlayBolt",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "tags": [
+      "shooting",
+      "retro",
+      "nintendo",
+      "reflex"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "A browser tribute to the light-gun classic. Aim, shoot, and don't let the ducks escape.",
+    "thumbnail": "https://playbolt.app/assets/shots/duck-hunt.webp?v=43466",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/duck-hunt/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-minesweeper",
+    "title": "Minesweeper",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "tags": [
+      "logic",
+      "numbers",
+      "classic",
+      "strategy"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Clear every safe square without detonating a mine. Three board sizes, 9×9 to 30×16.",
+    "thumbnail": "https://playbolt.app/assets/shots/minesweeper.webp?v=22242",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/minesweeper/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-memory-match",
+    "title": "Memory Match",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "tags": [
+      "memory",
+      "cards",
+      "relaxing",
+      "brain"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Flip cards, remember positions, and clear the board in as few moves as possible.",
+    "thumbnail": "https://playbolt.app/assets/shots/memory-match.webp?v=38400",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/memory-match/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-sliding-puzzle",
+    "title": "Sliding Puzzle",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle"
+    ],
+    "tags": [
+      "numbers",
+      "logic",
+      "classic",
+      "brain"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Slide the numbered tiles back into order with one empty space to work with.",
+    "thumbnail": "https://playbolt.app/assets/shots/sliding-puzzle.webp?v=24232",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/sliding-puzzle/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-snake",
+    "title": "Snake",
+    "provider": "PlayBolt",
+    "category": "Arcade",
+    "categories": [
+      "arcade"
+    ],
+    "tags": [
+      "classic",
+      "nokia",
+      "reflex",
+      "high score"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "The Nokia legend. Eat, grow, and avoid your own tail.",
+    "thumbnail": "https://playbolt.app/assets/shots/snake.webp?v=17800",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/snake/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-whack-a-mole",
+    "title": "Whack-a-Mole",
+    "provider": "PlayBolt",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "tags": [
+      "reflex",
+      "speed",
+      "one minute",
+      "high score"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Sixty seconds, nine holes, one reflex. Tap the moles before they duck.",
+    "thumbnail": "https://playbolt.app/assets/shots/whack-a-mole.webp?v=30104",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/whack-a-mole/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-neon-pong",
+    "title": "Neon Pong",
+    "provider": "PlayBolt",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "sports"
+    ],
+    "tags": [
+      "classic",
+      "reflex",
+      "two-player feel",
+      "neon"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "The arcade original, rebuilt in neon. Out-angle a adaptive CPU in a first-to-seven rally.",
+    "thumbnail": "https://playbolt.app/assets/shots/neon-pong.webp?v=14746",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/neon-pong/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-star-defender",
+    "title": "Star Defender",
+    "provider": "PlayBolt",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "tags": [
+      "shooter",
+      "waves",
+      "retro",
+      "high score"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Hold the line against descending alien waves. Dodge bullets, clear formations, survive the next wave.",
+    "thumbnail": "https://playbolt.app/assets/shots/star-defender.webp?v=32674",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/star-defender/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-rock-blaster",
+    "title": "Rock Blaster",
+    "provider": "PlayBolt",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "tags": [
+      "asteroids",
+      "physics",
+      "shooter",
+      "space"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Drift through an asteroid field, split rocks with your cannon, and avoid your own momentum.",
+    "thumbnail": "https://playbolt.app/assets/shots/rock-blaster.webp?v=56752",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/rock-blaster/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-piano-tiles",
+    "title": "Piano Tiles",
+    "provider": "PlayBolt",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "tags": [
+      "rhythm",
+      "reflex",
+      "one hand",
+      "high score"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Tap the falling tiles in time. Combos speed up the board and multiply your score.",
+    "thumbnail": "https://playbolt.app/assets/shots/piano-tiles.webp?v=26946",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/piano-tiles/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-aim-trainer",
+    "title": "Aim Trainer",
+    "provider": "PlayBolt",
+    "category": "Action",
+    "categories": [
+      "action",
+      "casual"
+    ],
+    "tags": [
+      "aim",
+      "reaction",
+      "practice",
+      "30 seconds"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "A thirty-second aim drill. Hit fast, stay accurate, and watch your reaction time drop.",
+    "thumbnail": "https://playbolt.app/assets/shots/aim-trainer.webp?v=23036",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/aim-trainer/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-sky-hopper",
+    "title": "Sky Hopper",
+    "provider": "PlayBolt",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "tags": [
+      "endless",
+      "platformer",
+      "one more run",
+      "high score"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Bounce upward through floating platforms. The higher you climb, the less room for error.",
+    "thumbnail": "https://playbolt.app/assets/shots/sky-hopper.webp?v=19096",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/sky-hopper/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-lights-out",
+    "title": "Lights Out",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle"
+    ],
+    "tags": [
+      "logic",
+      "toggle",
+      "5x5",
+      "brain"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Turn off every light. Each click flips a cross of five cells, so order matters.",
+    "thumbnail": "https://playbolt.app/assets/shots/lights-out.webp?v=26014",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/lights-out/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-sudoku",
+    "title": "Sudoku",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle"
+    ],
+    "tags": [
+      "numbers",
+      "logic",
+      "9x9",
+      "classic"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "A proper Sudoku generator with three difficulties, conflict highlighting and hints.",
+    "thumbnail": "https://playbolt.app/assets/shots/sudoku.webp?v=24910",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/sudoku/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-nonogram",
+    "title": "Nonogram",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle"
+    ],
+    "tags": [
+      "picture logic",
+      "deduction",
+      "10x10",
+      "brain"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Reveal a hidden picture from row and column clues. Four 10×10 puzzles to deduce.",
+    "thumbnail": "https://playbolt.app/assets/shots/nonogram.webp?v=28586",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/nonogram/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-sokoban",
+    "title": "Sokoban",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "tags": [
+      "warehouse",
+      "push",
+      "levels",
+      "planning"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Push every crate onto a goal. Six hand-built levels and an undo button for your mistakes.",
+    "thumbnail": "https://playbolt.app/assets/shots/sokoban.webp?v=29864",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/sokoban/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-connect-four",
+    "title": "Connect Four",
+    "provider": "PlayBolt",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "puzzle",
+      "multiplayer"
+    ],
+    "tags": [
+      "strategy",
+      "board game",
+      "vs cpu",
+      "minimax"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Drop discs, build a line of four, and out-think a CPU that looks four moves ahead.",
+    "thumbnail": "https://playbolt.app/assets/shots/connect-four.webp?v=29218",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/connect-four/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "pb-reversi",
+    "title": "Reversi",
+    "provider": "PlayBolt",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "puzzle"
+    ],
+    "tags": [
+      "board game",
+      "strategy",
+      "8x8",
+      "vs cpu"
+    ],
+    "controls": "Keyboard / Mouse",
+    "description": "Flip discs by trapping them between your pieces. Corners decide the game.",
+    "thumbnail": "https://playbolt.app/assets/shots/reversi.webp?v=62424",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/reversi/\" width=\"100%\" height=\"600\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "mento-parking-master",
+    "title": "Parking Master",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "simulation"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Park it like a pro, against the clock",
+    "thumbnail": "https://mentogames.com/thumbs/parking-master.svg",
+    "popular": true,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/parking-master\" title=\"Parking Master — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-night-valet",
+    "title": "Night Valet",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "simulation"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Read the ticket, park the bay, take the tip",
+    "thumbnail": "https://mentogames.com/thumbs/night-valet.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/night-valet\" title=\"Night Valet — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-drift-master",
+    "title": "Drift Master",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "sports"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Chase drift points around the track",
+    "thumbnail": "https://mentogames.com/thumbs/drift-master.svg",
+    "popular": true,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/drift-master\" title=\"Drift Master — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-mento-nightline",
+    "title": "Mento Nightline",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "sports"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Six cars, three laps, one city after midnight",
+    "thumbnail": "https://mentogames.com/thumbs/mento-nightline.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/mento-nightline\" title=\"Mento Nightline — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-apex-run",
+    "title": "Apex Run",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "sports"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Three clean laps. Stay on the racing line.",
+    "thumbnail": "https://mentogames.com/thumbs/apex-run.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/apex-run\" title=\"Apex Run — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-traffic-escape",
+    "title": "Traffic Escape",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "arcade",
+      "action"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Endless lanes, endless getaway",
+    "thumbnail": "https://mentogames.com/thumbs/traffic-escape.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/traffic-escape\" title=\"Traffic Escape — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-moto-weave",
+    "title": "Moto Weave",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "arcade",
+      "action"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Split the lanes. Pop a wheelie. Shave every bumper.",
+    "thumbnail": "https://mentogames.com/thumbs/moto-weave.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/moto-weave\" title=\"Moto Weave — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-river-jet",
+    "title": "River Jet",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "arcade",
+      "action"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Throttle open, river bending. Thread every gate.",
+    "thumbnail": "https://mentogames.com/thumbs/river-jet.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/river-jet\" title=\"River Jet — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-wreck-arena",
+    "title": "Wreck Arena",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "action"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Be the last car standing",
+    "thumbnail": "https://mentogames.com/thumbs/wreck-arena.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/wreck-arena\" title=\"Wreck Arena — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-cargo-run",
+    "title": "Cargo Run",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "simulation"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Tip the load, lose the delivery",
+    "thumbnail": "https://mentogames.com/thumbs/cargo-run.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/cargo-run\" title=\"Cargo Run — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-hill-climb",
+    "title": "Hill Climb",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Reach the summit before the fuel runs out",
+    "thumbnail": "https://mentogames.com/thumbs/hill-climb.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/hill-climb\" title=\"Hill Climb — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-flip-jump",
+    "title": "Flip Jump",
+    "provider": "Mentogames",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Hit the ramp, flip in the air, land on your wheels.",
+    "thumbnail": "https://mentogames.com/thumbs/flip-jump.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/flip-jump\" title=\"Flip Jump — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-style-challenge",
+    "title": "Style Challenge",
+    "provider": "Mentogames",
+    "category": "Simulation",
+    "categories": [
+      "simulation",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Memorize the look, then rebuild it",
+    "thumbnail": "https://mentogames.com/thumbs/style-challenge.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/style-challenge\" title=\"Style Challenge — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-cupcake-rush",
+    "title": "Cupcake Rush",
+    "provider": "Mentogames",
+    "category": "Simulation",
+    "categories": [
+      "simulation",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Keep the orders coming, keep the customers happy",
+    "thumbnail": "https://mentogames.com/thumbs/cupcake-rush.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/cupcake-rush\" title=\"Cupcake Rush — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-pet-salon",
+    "title": "Pet Salon",
+    "provider": "Mentogames",
+    "category": "Simulation",
+    "categories": [
+      "simulation",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Follow the routine, wow every client",
+    "thumbnail": "https://mentogames.com/thumbs/pet-salon.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/pet-salon\" title=\"Pet Salon — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-crowdsurge",
+    "title": "Crowdsurge",
+    "provider": "Mentogames",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "action"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Grow your crowd through the gates. Then storm the giant.",
+    "thumbnail": "https://mentogames.com/thumbs/crowdsurge.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/crowdsurge\" title=\"Crowdsurge — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-wrunner",
+    "title": "Wrunner",
+    "provider": "Mentogames",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "action"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Full 3D endless dash — dodge, jump, slide",
+    "thumbnail": "https://mentogames.com/thumbs/wrunner.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/wrunner\" title=\"Wrunner — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-roofline",
+    "title": "Roofline",
+    "provider": "Mentogames",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "action"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Jump the gaps, slide the lines, stay on the tiles",
+    "thumbnail": "https://mentogames.com/thumbs/roofline.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/roofline\" title=\"Roofline — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-flip-tunnel",
+    "title": "Flip Tunnel",
+    "provider": "Mentogames",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "action"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "One tap, gravity flips. The spikes don&#x27;t.",
+    "thumbnail": "https://mentogames.com/thumbs/flip-tunnel.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/flip-tunnel\" title=\"Flip Tunnel — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-citymento",
+    "title": "CityMento",
+    "provider": "Mentogames",
+    "category": "Simulation",
+    "categories": [
+      "simulation",
+      "adventure"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Fly the neon rain at full throttle",
+    "thumbnail": "https://mentogames.com/thumbs/citymento.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/citymento\" title=\"CityMento — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-canyon-glide",
+    "title": "Canyon Glide",
+    "provider": "Mentogames",
+    "category": "Simulation",
+    "categories": [
+      "simulation",
+      "adventure"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Thread the ridge, ride the thermals",
+    "thumbnail": "https://mentogames.com/thumbs/canyon-glide.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/canyon-glide\" title=\"Canyon Glide — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-get-city-crazy",
+    "title": "GetCityCrazy",
+    "provider": "Mentogames",
+    "category": "Adventure",
+    "categories": [
+      "adventure",
+      "racing",
+      "action"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Jack a ride. Don&#x27;t get caught.",
+    "thumbnail": "https://mentogames.com/thumbs/get-city-crazy.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/get-city-crazy\" title=\"GetCityCrazy — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-prism-pop",
+    "title": "Prism Pop",
+    "provider": "Mentogames",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Three of a colour and the wall comes down",
+    "thumbnail": "https://mentogames.com/thumbs/prism-pop.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/prism-pop\" title=\"Prism Pop — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-marble-maze",
+    "title": "Marble Maze",
+    "provider": "Mentogames",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Tilt the board, roll to the ring",
+    "thumbnail": "https://mentogames.com/thumbs/marble-maze.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/marble-maze\" title=\"Marble Maze — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-minefield",
+    "title": "Minefield",
+    "provider": "Mentogames",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Clear the grid without setting one off",
+    "thumbnail": "https://mentogames.com/thumbs/minefield.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/minefield\" title=\"Minefield — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-sweet-match",
+    "title": "Sweet Match",
+    "provider": "Mentogames",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Swap sweets, chain combos, clear the board",
+    "thumbnail": "https://mentogames.com/thumbs/sweet-match.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/sweet-match\" title=\"Sweet Match — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-tide-pipes",
+    "title": "Tide Pipes",
+    "provider": "Mentogames",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Rotate the harbor until the water finds the dock",
+    "thumbnail": "https://mentogames.com/thumbs/tide-pipes.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/tide-pipes\" title=\"Tide Pipes — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-world-tiles",
+    "title": "World Tiles",
+    "provider": "Mentogames",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Slide NASA photos from 3x3 up to 50x50",
+    "thumbnail": "https://mentogames.com/thumbs/world-tiles.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/world-tiles\" title=\"World Tiles — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-merge-numbers",
+    "title": "Merge Numbers",
+    "provider": "Mentogames",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Slide, join equal tiles, climb to 2048",
+    "thumbnail": "https://mentogames.com/thumbs/merge-numbers.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/merge-numbers\" title=\"Merge Numbers — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-sudoku",
+    "title": "Sudoku",
+    "provider": "Mentogames",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Fresh, fair puzzles in Easy, Medium and Hard",
+    "thumbnail": "https://mentogames.com/thumbs/sudoku.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/sudoku\" title=\"Sudoku — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-reversi",
+    "title": "Reversi",
+    "provider": "Mentogames",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Flip the board against a crafty AI",
+    "thumbnail": "https://mentogames.com/thumbs/reversi.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/reversi\" title=\"Reversi — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-klondike-solitaire",
+    "title": "Klondike Solitaire",
+    "provider": "Mentogames",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "The classic patience game — build up all four suits",
+    "thumbnail": "https://mentogames.com/thumbs/klondike-solitaire.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/klondike-solitaire\" title=\"Klondike Solitaire — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-word-vault",
+    "title": "Word Vault",
+    "provider": "Mentogames",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Crack the five-letter word in six tries",
+    "thumbnail": "https://mentogames.com/thumbs/word-vault.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/word-vault\" title=\"Word Vault — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-bladespin",
+    "title": "Bladespin",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Tap, throw, thunk. Never hit steel.",
+    "thumbnail": "https://mentogames.com/thumbs/bladespin.svg",
+    "popular": true,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/bladespin\" title=\"Bladespin — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-bowclash",
+    "title": "Bowclash",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Draw, aim, let fly. The head counts double.",
+    "thumbnail": "https://mentogames.com/thumbs/bowclash.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/bowclash\" title=\"Bowclash — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-ironwake",
+    "title": "Ironwake",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Hold the line at sea. Lead your shots.",
+    "thumbnail": "https://mentogames.com/thumbs/ironwake.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/ironwake\" title=\"Ironwake — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-shatterline",
+    "title": "Shatterline",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Break the neon wall, brick by glowing brick.",
+    "thumbnail": "https://mentogames.com/thumbs/shatterline.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/shatterline\" title=\"Shatterline — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-voltwing",
+    "title": "Voltwing",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Thread the bullets. Your guns never stop.",
+    "thumbnail": "https://mentogames.com/thumbs/voltwing.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/voltwing\" title=\"Voltwing — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-riftcut",
+    "title": "Riftcut",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Tap where to strike. Everything on the line is cut.",
+    "thumbnail": "https://mentogames.com/thumbs/riftcut.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/riftcut\" title=\"Riftcut — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-swarmlight",
+    "title": "Swarmlight",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Outlast the swarm. Your light shoots for you.",
+    "thumbnail": "https://mentogames.com/thumbs/swarmlight.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/swarmlight\" title=\"Swarmlight — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-backfire",
+    "title": "Backfire",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Send every shot back where it came from",
+    "thumbnail": "https://mentogames.com/thumbs/backfire.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/backfire\" title=\"Backfire — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-emberline",
+    "title": "Emberline",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Jump wall to wall while the fire comes up",
+    "thumbnail": "https://mentogames.com/thumbs/emberline.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/emberline\" title=\"Emberline — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-hookline",
+    "title": "Hookline",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Swing the drowned skyline, never touch the water",
+    "thumbnail": "https://mentogames.com/thumbs/hookline.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/hookline\" title=\"Hookline — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-coreguard",
+    "title": "Coreguard",
+    "provider": "Mentogames",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "One core, endless waves, one upgrade at a time",
+    "thumbnail": "https://mentogames.com/thumbs/coreguard.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/coreguard\" title=\"Coreguard — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-orbit-hop",
+    "title": "Orbit Hop",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Let go on time. Skim the surface for more.",
+    "thumbnail": "https://mentogames.com/thumbs/orbit-hop.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/orbit-hop\" title=\"Orbit Hop — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-bomb-juggle",
+    "title": "Bomb Juggle",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Keep them up. Keep them lit. Don&#x27;t let one drop.",
+    "thumbnail": "https://mentogames.com/thumbs/bomb-juggle.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/bomb-juggle\" title=\"Bomb Juggle — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-laser-grid",
+    "title": "Laser Grid",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Read the red line. Dodge the beam. Skim it for points.",
+    "thumbnail": "https://mentogames.com/thumbs/laser-grid.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/laser-grid\" title=\"Laser Grid — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-tank-volley",
+    "title": "Tank Volley",
+    "provider": "Mentogames",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Pull back, let fly, blow the hill away.",
+    "thumbnail": "https://mentogames.com/thumbs/tank-volley.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/tank-volley\" title=\"Tank Volley — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-volt-chain",
+    "title": "Volt Chain",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "One tap, one bolt, the whole pack lights up.",
+    "thumbnail": "https://mentogames.com/thumbs/volt-chain.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/volt-chain\" title=\"Volt Chain — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-ring-out",
+    "title": "Ring Out",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Shove, dash, slam. Last one on the ring wins.",
+    "thumbnail": "https://mentogames.com/thumbs/ring-out.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/ring-out\" title=\"Ring Out — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-bounce-blitz",
+    "title": "Bounce Blitz",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Steer the bounce, dodge the spikes, keep climbing.",
+    "thumbnail": "https://mentogames.com/thumbs/bounce-blitz.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/bounce-blitz\" title=\"Bounce Blitz — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-neon-serpent",
+    "title": "Neon Serpent",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Steer, boost, cut them off. Let them crash into you.",
+    "thumbnail": "https://mentogames.com/thumbs/neon-serpent.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/neon-serpent\" title=\"Neon Serpent — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-floor-is-falling",
+    "title": "Floor Is Falling",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Every tile you touch drops. Be the last one standing.",
+    "thumbnail": "https://mentogames.com/thumbs/floor-is-falling.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/floor-is-falling\" title=\"Floor Is Falling — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-titan-duel",
+    "title": "Titan Duel",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Read the red. Dash through. Strike while it reels.",
+    "thumbnail": "https://mentogames.com/thumbs/titan-duel.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/titan-duel\" title=\"Titan Duel — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-pinball-storm",
+    "title": "Pinball Storm",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Flip, ramp, ride the lightning.",
+    "thumbnail": "https://mentogames.com/thumbs/pinball-storm.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/pinball-storm\" title=\"Pinball Storm — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-sky-stack",
+    "title": "Sky Stack",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Drop it straight. Stack it to the stars.",
+    "thumbnail": "https://mentogames.com/thumbs/sky-stack.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/sky-stack\" title=\"Sky Stack — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-wrecking-swing",
+    "title": "Wrecking Swing",
+    "provider": "Mentogames",
+    "category": "Action",
+    "categories": [
+      "action",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Pull back. Let go. Bring it all down.",
+    "thumbnail": "https://mentogames.com/thumbs/wrecking-swing.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/wrecking-swing\" title=\"Wrecking Swing — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-putt-park",
+    "title": "Putt Park",
+    "provider": "Mentogames",
+    "category": "Sports & Football",
+    "categories": [
+      "sports",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Two mini golf courses, eighteen holes, one steady hand",
+    "thumbnail": "https://mentogames.com/thumbs/putt-park.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/putt-park\" title=\"Putt Park — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-steady-aim",
+    "title": "Steady Aim",
+    "provider": "Mentogames",
+    "category": "Sports & Football",
+    "categories": [
+      "sports",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Read the wind, loose the arrow",
+    "thumbnail": "https://mentogames.com/thumbs/steady-aim.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/steady-aim\" title=\"Steady Aim — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-iron-jab",
+    "title": "Iron Jab",
+    "provider": "Mentogames",
+    "category": "Sports & Football",
+    "categories": [
+      "sports",
+      "action"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Read the glow, slip the punch, counter for triple.",
+    "thumbnail": "https://mentogames.com/thumbs/iron-jab.svg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/iron-jab\" title=\"Iron Jab — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-powder-rush",
+    "title": "Powder Rush",
+    "provider": "Mentogames",
+    "category": "Skiing",
+    "categories": [
+      "skiing",
+      "sports",
+      "racing"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Carve the gates, spin the jumps, outrun the avalanche.",
+    "thumbnail": "https://mentogames.com/thumbs/powder-rush.svg",
+    "popular": true,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/powder-rush\" title=\"Powder Rush — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mento-spot-kick-duel",
+    "title": "Spot Kick Duel",
+    "provider": "Mentogames",
+    "category": "Sports & Football",
+    "categories": [
+      "sports",
+      "arcade"
+    ],
+    "controls": "Keyboard / Touch",
+    "description": "Two shots, two saves. Nerve decides it.",
+    "thumbnail": "https://mentogames.com/thumbs/spot-kick-duel.svg",
+    "popular": true,
+    "iframe": "<iframe src=\"https://mentogames.com/embed/spot-kick-duel\" title=\"Spot Kick Duel — free online game\" width=\"720\" height=\"540\" loading=\"lazy\" allow=\"fullscreen; autoplay; gyroscope; accelerometer\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "tibo-solitaire",
+    "title": "Solitaire",
+    "provider": "Tibo Games",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Solitaire (Card Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/solitaire-320.webp?v=2.20",
+    "popular": true,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/solitaire/\" title=\"Solitaire – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-spider-solitaire",
+    "title": "Spider Solitaire",
+    "provider": "Tibo Games",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Spider Solitaire (Card Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/spider-solitaire-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/spider-solitaire/\" title=\"Spider Solitaire – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-freecell",
+    "title": "FreeCell",
+    "provider": "Tibo Games",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic FreeCell (Card Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/freecell-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/freecell/\" title=\"FreeCell – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-pyramid-solitaire",
+    "title": "Pyramid Solitaire",
+    "provider": "Tibo Games",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Pyramid Solitaire (Card Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/pyramid-solitaire-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/pyramid-solitaire/\" title=\"Pyramid Solitaire – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-tripeaks-solitaire",
+    "title": "TriPeaks Solitaire",
+    "provider": "Tibo Games",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic TriPeaks Solitaire (Card Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/tripeaks-solitaire-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/tripeaks-solitaire/\" title=\"TriPeaks Solitaire – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-minesweeper",
+    "title": "Minesweeper",
+    "provider": "Tibo Games",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Minesweeper (Puzzle Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/minesweeper-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/minesweeper/\" title=\"Minesweeper – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-tic-tac-toe",
+    "title": "Tic Tac Toe",
+    "provider": "Tibo Games",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "multiplayer",
+      "casual"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Tic Tac Toe (Board Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/tic-tac-toe-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/tic-tac-toe/\" title=\"Tic Tac Toe – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-sos",
+    "title": "SOS",
+    "provider": "Tibo Games",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "multiplayer",
+      "casual"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic SOS (Board Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/sos-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/sos/\" title=\"SOS – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-2048",
+    "title": "2048",
+    "provider": "Tibo Games",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic 2048 (Puzzle Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/2048-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/2048/\" title=\"2048 – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-sudoku",
+    "title": "Sudoku",
+    "provider": "Tibo Games",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Sudoku (Puzzle Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/sudoku-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/sudoku/\" title=\"Sudoku – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-peg-solitaire",
+    "title": "Peg Solitaire",
+    "provider": "Tibo Games",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Peg Solitaire (Puzzle Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/peg-solitaire-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/peg-solitaire/\" title=\"Peg Solitaire – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-tower-of-hanoi",
+    "title": "Tower of Hanoi",
+    "provider": "Tibo Games",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Tower of Hanoi (Puzzle Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/tower-of-hanoi-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/tower-of-hanoi/\" title=\"Tower of Hanoi – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-block-puzzle",
+    "title": "Block Puzzle",
+    "provider": "Tibo Games",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Block Puzzle (Puzzle Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/block-puzzle-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/block-puzzle/\" title=\"Block Puzzle – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-mahjong",
+    "title": "Mahjong",
+    "provider": "Tibo Games",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Mahjong (Puzzle Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/mahjong-320.webp?v=2.20",
+    "popular": true,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/mahjong/\" title=\"Mahjong – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-bubble-shooter",
+    "title": "Bubble Shooter",
+    "provider": "Tibo Games",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Bubble Shooter (Arcade Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/bubble-shooter-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/bubble-shooter/\" title=\"Bubble Shooter – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-snake",
+    "title": "Snake",
+    "provider": "Tibo Games",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Snake (Arcade Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/snake-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/snake/\" title=\"Snake – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-bubblenado",
+    "title": "Bubblenado",
+    "provider": "Tibo Games",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Bubblenado (Arcade Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/bubblenado-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/bubblenado/\" title=\"Bubblenado – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "tibo-brick-breaker",
+    "title": "Brick Breaker",
+    "provider": "Tibo Games",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic Brick Breaker (Arcade Games) from Tibo Games.",
+    "thumbnail": "https://tibogames.com/assets/covers/brick-breaker-320.webp?v=2.20",
+    "popular": false,
+    "iframe": "<iframe src=\"https://tibogames.com/embed/brick-breaker/\" title=\"Brick Breaker – free game by Tibo Games\" allow=\"fullscreen; autoplay\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "bubbleshooter-stickman-hook",
+    "title": "Stickman Hook",
+    "provider": "BubbleShooter",
+    "category": "Stickman",
+    "categories": [
+      "stickman",
+      "arcade",
+      "casual"
+    ],
+    "svgType": "stickman",
+    "controls": "Mouse / Space / Touch",
+    "description": "Skill-based grappling platformer where you swing across hooks, chain aerial flips, and launch past the finish line.",
+    "thumbnail": "https://cdn.bubbleshooter.net/img/stickman-hook.jpg",
+    "popular": false,
+    "iframe": "<iframe src=\"https://www.bubbleshooter.net/embed.php?id=1197\" width=\"800\" height=\"600\" frameborder=\"0\" scrolling=\"no\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "gamepix-stickman-hook-swing",
+    "title": "Stickman Hook Swing",
+    "provider": "GamePix",
+    "category": "Stickman",
+    "categories": [
+      "stickman",
+      "arcade",
+      "casual"
+    ],
+    "svgType": "stickman",
+    "controls": "Mouse / Touch",
+    "description": "Swing through over 100 physics-driven stickman levels, unlock new characters, and nail every grappler angle.",
+    "thumbnail": "https://img.gamepix.com/games/stickman-hook-online/cover/stickman-hook-online.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://play.gamepix.com/stickman-hook-online/embed\" width=\"600\" height=\"800\" frameborder=\"0\" scrolling=\"no\" allowfullscreen loading=\"lazy\"></iframe>"
+  },
+  {
+    "id": "gamezipper-neon-dash",
+    "title": "Neon Dash",
+    "provider": "GameZipper",
+    "category": "Stickman",
+    "categories": [
+      "stickman",
+      "platformer",
+      "arcade",
+      "action"
+    ],
+    "svgType": "stickman",
+    "controls": "Space / Mouse / Touch",
+    "description": "Fast-paced rhythm platformer where you jump, fly, and flip in sync with the beat through glowing neon obstacle courses.",
+    "thumbnail": "https://gamezipper.com/og-images/neon-dash.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/neon-dash/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-level-devil",
+    "title": "Level Devil",
+    "provider": "GameZipper",
+    "category": "Stickman",
+    "categories": [
+      "stickman",
+      "platformer",
+      "adventure",
+      "arcade"
+    ],
+    "svgType": "stickman",
+    "controls": "Arrow Keys / WASD / Touch",
+    "description": "Navigate 50 deviously trapped platforming stages packed with collapsing floors, fake exits, and surprise hazards.",
+    "thumbnail": "https://gamezipper.com/og-images/level-devil.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/level-devil/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-drive-fury",
+    "title": "Drive Fury",
+    "provider": "GameZipper",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "action"
+    ],
+    "controls": "Arrow Keys / WASD / Touch",
+    "description": "Physics-driven stunt driving across 40 challenging stages and an endless mode with 5 unlockable vehicles.",
+    "thumbnail": "https://gamezipper.com/og-images/drive-fury.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/drive-fury/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-slope",
+    "title": "Slope",
+    "provider": "GameZipper",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "arcade",
+      "action"
+    ],
+    "controls": "Arrow Keys / A-D / Touch",
+    "description": "Steer a high-speed 3D ball down steep neon slopes, dodge red barriers, and grab gems as the pace accelerates.",
+    "thumbnail": "https://gamezipper.com/og-images/slope.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/slope/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-parking-jam",
+    "title": "Parking Jam",
+    "provider": "GameZipper",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "puzzle"
+    ],
+    "svgType": "puzzle",
+    "controls": "Mouse / Touch",
+    "description": "Untangle gridlocked cars across 30 handcrafted parking lot levels and 6 themed zones in the right sequence.",
+    "thumbnail": "https://gamezipper.com/og-images/parking-jam.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/parking-jam/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-unblock-me",
+    "title": "Unblock Me",
+    "provider": "GameZipper",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "controls": "Mouse / Touch",
+    "description": "Slide wooden blocks out of the way to clear an escape path for the red block across 50+ logic puzzle stages.",
+    "thumbnail": "https://gamezipper.com/og-images/unblock-me.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/unblock-me/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-basketball-shoot",
+    "title": "Basketball Shoot",
+    "provider": "GameZipper",
+    "category": "Sports & Football",
+    "categories": [
+      "sports",
+      "arcade"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Drag to aim, set your arc, and sink as many hoops as possible before the 60-second shot clock expires.",
+    "thumbnail": "https://gamezipper.com/og-images/basketball-shoot.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/basketball-shoot/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-classic-snake",
+    "title": "Classic Snake",
+    "provider": "GameZipper",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "controls": "Arrow Keys / WASD / Touch",
+    "description": "Guide your growing snake around the arena, collect food, and avoid colliding with walls or your own tail.",
+    "thumbnail": "https://gamezipper.com/og-images/snake.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/snake/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-pong",
+    "title": "Pong",
+    "provider": "GameZipper",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "sports",
+      "multiplayer"
+    ],
+    "controls": "Mouse / Arrow Keys / Touch",
+    "description": "Classic retro table-tennis rally against 3 AI difficulty tiers with crisp paddle physics and arcade scoring.",
+    "thumbnail": "https://gamezipper.com/og-images/pong.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/pong/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-t-rex-dino-runner",
+    "title": "T-Rex Dino Runner",
+    "provider": "GameZipper",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "action"
+    ],
+    "controls": "Space / Arrow Keys / Touch",
+    "description": "Endless desert sprint where you leap over cacti, duck beneath swooping pterodactyls, and chase new high scores.",
+    "thumbnail": "https://gamezipper.com/og-images/t-rex.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/t-rex/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-cyberpunk-flappy",
+    "title": "Cyberpunk Flappy",
+    "provider": "GameZipper",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "casual"
+    ],
+    "controls": "Space / Mouse / Touch",
+    "description": "Tap to keep aloft and weave smoothly between glowing obstacle gaps in this fast-paced flying arcade challenge.",
+    "thumbnail": "https://gamezipper.com/og-images/flappy-wings.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/flappy-wings/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-bounce-bot",
+    "title": "Bounce Bot",
+    "provider": "GameZipper",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "action"
+    ],
+    "controls": "Arrow Keys / Mouse / Touch",
+    "description": "Guide your hopping robot across shifting platforms, time your landings, and climb as high as you can.",
+    "thumbnail": "https://gamezipper.com/og-images/bounce-bot.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/bounce-bot/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-2048-galaxy",
+    "title": "2048 Galaxy",
+    "provider": "GameZipper",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "strategy"
+    ],
+    "svgType": "puzzle",
+    "controls": "Arrow Keys / Swipe",
+    "description": "Slide and merge matching number tiles across the 4x4 grid to reach the 2048 tile and beyond.",
+    "thumbnail": "https://gamezipper.com/og-images/2048.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/2048/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-crossword",
+    "title": "Crossword",
+    "provider": "GameZipper",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "controls": "Keyboard / Mouse / Touch",
+    "description": "30 handcrafted crossword puzzles from easy to expert difficulty with built-in hints, timer, and auto-saved progress.",
+    "thumbnail": "https://gamezipper.com/og-images/crossword.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/crossword/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-jigsaw-puzzle",
+    "title": "Jigsaw Puzzle",
+    "provider": "GameZipper",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "controls": "Mouse / Touch",
+    "description": "Drag and snap pieces together across 20 illustrated jigsaw puzzles spanning 5 distinct visual themes.",
+    "thumbnail": "https://gamezipper.com/og-images/jigsaw-puzzle.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/jigsaw-puzzle/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-cut-the-rope",
+    "title": "Cut the Rope",
+    "provider": "GameZipper",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "controls": "Mouse / Touch",
+    "description": "Swipe to slice ropes, use air cushions and bubbles, collect stars, and swing candy straight to Om Nom across 25 levels.",
+    "thumbnail": "https://gamezipper.com/og-images/cut-the-rope.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/cut-the-rope/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-impossible-quiz",
+    "title": "Impossible Quiz",
+    "provider": "GameZipper",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "controls": "Mouse / Touch",
+    "description": "65 outrageous trick questions, puns, and lateral-thinking brain teasers to survive with only 3 lives.",
+    "thumbnail": "https://gamezipper.com/og-images/impossible-quiz.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/impossible-quiz/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-brain-out",
+    "title": "Brain Out",
+    "provider": "GameZipper",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "controls": "Mouse / Touch",
+    "description": "30 tricky lateral-thinking riddles that challenge assumptions and reward unexpected interactions.",
+    "thumbnail": "https://gamezipper.com/og-images/brain-out.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/brain-out/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-chess",
+    "title": "Chess",
+    "provider": "GameZipper",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "puzzle",
+      "multiplayer"
+    ],
+    "svgType": "strategy",
+    "controls": "Mouse / Touch",
+    "description": "Classic 8x8 chess supporting full rules including castling, en passant, and pawn promotion for local play.",
+    "thumbnail": "https://gamezipper.com/og-images/chess.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/chess/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-slice-master",
+    "title": "Slice Master",
+    "provider": "GameZipper",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "arcade"
+    ],
+    "svgType": "puzzle",
+    "controls": "Mouse / Touch",
+    "description": "Draw clean cutting lines to split geometric blocks with physics precision across 50 star-rated puzzle stages.",
+    "thumbnail": "https://gamezipper.com/og-images/slice-master.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/slice-master/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-reaction-time",
+    "title": "Reaction Time",
+    "provider": "GameZipper",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "arcade"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Wait for the screen to flash green and click as fast as possible across 5 rounds to measure your millisecond reflexes.",
+    "thumbnail": "https://gamezipper.com/og-images/reaction-time.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/reaction-time/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-cookie-clicker",
+    "title": "Cookie Clicker",
+    "provider": "GameZipper",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "simulation"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Bake billions of cookies in this addictive idle clicker featuring automated buildings, upgrades, achievements, and prestige.",
+    "thumbnail": "https://gamezipper.com/og-images/cookie-clicker.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/cookie-clicker/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-cloud-sheep",
+    "title": "Cloud & Sheep",
+    "provider": "GameZipper",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "simulation"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Care for fluffy sheep bouncing across sunny pastures and soft clouds in a relaxed, charming casual sandbox.",
+    "thumbnail": "https://gamezipper.com/og-images/cloud-sheep.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/cloud-sheep/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-watermelon-merge",
+    "title": "Watermelon Merge",
+    "provider": "GameZipper",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "puzzle"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Drop and combine matching fruits inside the box to evolve 11 tiers up to a giant watermelon without overflowing.",
+    "thumbnail": "https://gamezipper.com/og-images/watermelon-merge.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/watermelon-merge/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-color-switch",
+    "title": "Color Switch",
+    "provider": "GameZipper",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "arcade"
+    ],
+    "controls": "Space / Mouse / Touch",
+    "description": "Tap carefully to bounce through spinning geometric rings only when their color matches your ball across 30 levels.",
+    "thumbnail": "https://gamezipper.com/color-switch/icon.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/color-switch/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-antistress",
+    "title": "Antistress",
+    "provider": "GameZipper",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "simulation"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Unwind with 15 interactive fidget toys including bubble wrap, kinetic sand, slime, switches, and ASMR sound effects.",
+    "thumbnail": "https://gamezipper.com/og-images/antistress.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/antistress/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "gamezipper-marble-run",
+    "title": "Marble Run",
+    "provider": "GameZipper",
+    "category": "Casual",
+    "categories": [
+      "casual",
+      "puzzle",
+      "simulation"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Assemble tracks from ramps, curves, and trampolines to guide your marble smoothly into the goal across 20 levels.",
+    "thumbnail": "https://gamezipper.com/og-images/marble-run.png",
+    "popular": false,
+    "iframe": "<iframe src=\"https://gamezipper.com/marble-run/?utm_source=embed\" width=\"800\" height=\"600\" allowfullscreen allow=\"autoplay; fullscreen; gamepad\"></iframe>"
+  },
+  {
+    "id": "pb-neon-runner-3d",
+    "title": "Neon Runner 3D",
+    "provider": "PlayBolt",
+    "category": "Arcade",
+    "categories": [
+      "arcade",
+      "action"
+    ],
+    "tags": [
+      "3d",
+      "endless runner",
+      "neon",
+      "webgl"
+    ],
+    "controls": "Keyboard / Mouse / Touch",
+    "description": "Sprint down a glowing 3D neon track, dodge obstacles at full speed, and chase higher distances.",
+    "thumbnail": "https://playbolt.app/assets/shots/neon-runner-3d.webp?v=34552",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/neon-runner-3d/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-turbo-lane",
+    "title": "Turbo Lane",
+    "provider": "PlayBolt",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "arcade"
+    ],
+    "tags": [
+      "racing",
+      "neon",
+      "traffic",
+      "high score"
+    ],
+    "controls": "Arrow Keys / A-D / Touch",
+    "description": "Weave between fast-moving neon highway lanes, dodge traffic, and push your high score every run.",
+    "thumbnail": "https://playbolt.app/assets/shots/turbo-lane.webp?v=44736",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/turbo-lane/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-city-dash",
+    "title": "City Dash",
+    "provider": "PlayBolt",
+    "category": "Racing & Driving",
+    "categories": [
+      "racing",
+      "arcade",
+      "action"
+    ],
+    "tags": [
+      "endless runner",
+      "jump",
+      "slide",
+      "coins"
+    ],
+    "controls": "Arrow Keys / WASD / Touch",
+    "description": "Dash through busy city streets, leap over barriers, slide under hazards, and scoop up coins.",
+    "thumbnail": "https://playbolt.app/assets/shots/city-dash.webp?v=37952",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/city-dash/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-water-sort",
+    "title": "Water Sort",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "tags": [
+      "sorting",
+      "logic",
+      "levels",
+      "relaxing"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Pour colored liquids between tubes until every bottle holds a single pure color.",
+    "thumbnail": "https://playbolt.app/assets/shots/water-sort.webp?v=26008",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/water-sort/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-merge-drop",
+    "title": "Merge Drop",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "tags": [
+      "physics",
+      "drop",
+      "merge",
+      "high score"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Drop matching pieces into the bin, trigger chain merges, and keep the stack from overflowing.",
+    "thumbnail": "https://playbolt.app/assets/shots/merge-drop.webp?v=35146",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/merge-drop/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-unbolted",
+    "title": "Unbolted",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "tags": [
+      "logic",
+      "layers",
+      "screws",
+      "daily"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Unscrew pins in the right sequence so every layered plate drops free without blocking the holes.",
+    "thumbnail": "https://playbolt.app/assets/shots/unbolted.webp?v=25700",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/unbolted/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-table-tennis",
+    "title": "Table Tennis",
+    "provider": "PlayBolt",
+    "category": "Sports & Football",
+    "categories": [
+      "sports",
+      "multiplayer",
+      "arcade"
+    ],
+    "tags": [
+      "table tennis",
+      "2 player",
+      "reflex",
+      "local"
+    ],
+    "controls": "Mouse / Touch / Keyboard",
+    "description": "Fast ping-pong rallies with crisp paddle spin against the computer or a local challenger.",
+    "thumbnail": "https://playbolt.app/assets/shots/table-tennis.webp?v=22284",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/table-tennis/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-air-hockey",
+    "title": "Air Hockey",
+    "provider": "PlayBolt",
+    "category": "Sports & Football",
+    "categories": [
+      "sports",
+      "multiplayer",
+      "arcade"
+    ],
+    "tags": [
+      "air hockey",
+      "2 player",
+      "arcade",
+      "local"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Slide your striker across the rink, bank angled shots, and defend your goal in arcade air hockey.",
+    "thumbnail": "https://playbolt.app/assets/shots/air-hockey.webp?v=21020",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/air-hockey/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-reaction-duel",
+    "title": "Reaction Duel",
+    "provider": "PlayBolt",
+    "category": "Multiplayer",
+    "categories": [
+      "multiplayer",
+      "arcade",
+      "casual"
+    ],
+    "tags": [
+      "2 player",
+      "reaction",
+      "reflex",
+      "party"
+    ],
+    "controls": "Keyboard / Mouse / Touch",
+    "description": "Head-to-head split reflex showdown where the fastest tap on the signal takes the point.",
+    "thumbnail": "https://playbolt.app/assets/shots/reaction-duel.webp?v=51740",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/reaction-duel/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-mancala",
+    "title": "Mancala",
+    "provider": "PlayBolt",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "multiplayer",
+      "puzzle"
+    ],
+    "svgType": "strategy",
+    "tags": [
+      "board game",
+      "seeds",
+      "classic",
+      "vs cpu"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic seed-sowing board strategy—plan captures and bonus turns to fill your store first.",
+    "thumbnail": "https://playbolt.app/assets/shots/mancala.webp?v=30722",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/mancala/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-word-search",
+    "title": "Word Search",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "tags": [
+      "words",
+      "word search",
+      "12x12",
+      "classic"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Scan the 12x12 letter grid horizontally, vertically, and diagonally to highlight every hidden word.",
+    "thumbnail": "https://playbolt.app/assets/shots/word-search.webp?v=41738",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/word-search/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-word-guess",
+    "title": "Word Guess",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "tags": [
+      "words",
+      "5 letters",
+      "logic",
+      "daily"
+    ],
+    "controls": "Keyboard / Mouse / Touch",
+    "description": "Deduce the secret 5-letter word in six tries using color-coded letter position clues.",
+    "thumbnail": "https://playbolt.app/assets/shots/word-guess.webp?v=19114",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/word-guess/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-anagrams",
+    "title": "Anagrams",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "tags": [
+      "words",
+      "unscramble",
+      "vocabulary",
+      "90 seconds"
+    ],
+    "controls": "Keyboard / Mouse / Touch",
+    "description": "Unscramble jumbled letter tiles against a 90-second timer to rack up as many words as possible.",
+    "thumbnail": "https://playbolt.app/assets/shots/anagrams.webp?v=18440",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/anagrams/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-capitals-quiz",
+    "title": "Capital Cities Quiz",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "tags": [
+      "quiz",
+      "geography",
+      "capitals",
+      "trivia"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Test your world geography across 10 fast rounds matching countries to their capital cities.",
+    "thumbnail": "https://playbolt.app/assets/shots/capitals-quiz.webp?v=24286",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/capitals-quiz/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-general-knowledge",
+    "title": "General Knowledge Quiz",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "tags": [
+      "quiz",
+      "trivia",
+      "science",
+      "history"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Put your trivia skills to the test with 10 questions spanning science, history, culture, and geography.",
+    "thumbnail": "https://playbolt.app/assets/shots/general-knowledge.webp?v=32010",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/general-knowledge/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-true-or-false",
+    "title": "True or False",
+    "provider": "PlayBolt",
+    "category": "Puzzle",
+    "categories": [
+      "puzzle",
+      "casual"
+    ],
+    "svgType": "puzzle",
+    "tags": [
+      "trivia",
+      "myths",
+      "60 seconds",
+      "quick"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Separate surprising facts from common myths before the 60-second trivia clock runs down.",
+    "thumbnail": "https://playbolt.app/assets/shots/true-or-false.webp?v=26722",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/true-or-false/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-checkers",
+    "title": "Checkers",
+    "provider": "PlayBolt",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "multiplayer",
+      "puzzle"
+    ],
+    "svgType": "strategy",
+    "tags": [
+      "board game",
+      "8x8",
+      "strategy",
+      "vs cpu"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Classic 8x8 draughts with forced jumps, king promotions, and smart AI or two-player matches.",
+    "thumbnail": "https://playbolt.app/assets/shots/checkers.webp?v=20346",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/checkers/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
+  },
+  {
+    "id": "pb-dots-and-boxes",
+    "title": "Dots and Boxes",
+    "provider": "PlayBolt",
+    "category": "Strategy",
+    "categories": [
+      "strategy",
+      "multiplayer",
+      "puzzle"
+    ],
+    "svgType": "strategy",
+    "tags": [
+      "board game",
+      "4x4",
+      "strategy",
+      "vs cpu"
+    ],
+    "controls": "Mouse / Touch",
+    "description": "Connect adjacent dots on a 4x4 grid to claim boxes and chain extra turns against the CPU.",
+    "thumbnail": "https://playbolt.app/assets/shots/dots-and-boxes.webp?v=21854",
+    "popular": false,
+    "iframe": "<iframe src=\"https://playbolt.app/play/dots-and-boxes/\" width=\"800\" height=\"600\" loading=\"lazy\" allow=\"autoplay; fullscreen; gamepad\" allowfullscreen style=\"border:0;max-width:100%;aspect-ratio:4/3\"></iframe>"
   }
 ]

@@ -30,9 +30,10 @@
 
         <nav class="topbar-nav" aria-label="Primary navigation">
           <button type="button" class="nav-link is-active" data-nav-category="all">All Games</button>
-          <button type="button" class="nav-link" data-nav-category="Arcade">Arcade</button>
-          <button type="button" class="nav-link" data-nav-category="Puzzle">Puzzle</button>
-          <button type="button" class="nav-link" data-nav-category="Favorites">Favorites</button>
+          <button type="button" class="nav-link" data-nav-category="arcade">Arcade</button>
+          <button type="button" class="nav-link" data-nav-category="puzzle">Puzzle</button>
+          <button type="button" class="nav-link" data-nav-category="favorites">Favorites</button>
+          <button type="button" class="nav-link" data-nav-category="credits">Credits</button>
         </nav>
 
         <div class="topbar-actions">
@@ -85,12 +86,27 @@
         </div>
 
         <div id="iframe-stage" class="iframe-stage">
-          <!-- Parsed <iframe> from games.json mounts here -->
+          <div id="stage-loading" class="stage-overlay is-hidden" aria-live="polite">
+            <div class="stage-spinner" aria-hidden="true"></div>
+            <p id="stage-loading-title" class="stage-overlay-title">Loading game...</p>
+            <p class="stage-overlay-sub">Connecting to game host</p>
+          </div>
+          <div id="stage-error" class="stage-overlay is-hidden" role="alert">
+            <p class="stage-overlay-title">Game embed could not be loaded</p>
+            <p id="stage-error-msg" class="stage-overlay-sub">
+              The game server blocked embedding, timed out, or is filtered on your current network.
+            </p>
+            <div class="stage-overlay-actions">
+              <button type="button" id="stage-retry-btn" class="btn-primary">Try Reloading</button>
+              <button type="button" id="stage-back-btn" class="btn-secondary">Back to Library</button>
+            </div>
+          </div>
+          <div id="iframe-mount" class="iframe-mount"></div>
         </div>
 
         <div class="theater-footer-bar">
           <p id="theater-description" class="theater-description"></p>
-          <span class="theater-tip">Click inside the game frame if keyboard controls pause</span>
+          <span class="theater-tip">If the screen stays blank, this host or network may block embedding</span>
         </div>
       </section>
 
@@ -120,43 +136,142 @@
         </div>
       </section>
 
+      <!-- Recently Played Section (Shown when user has played games) -->
+      <section id="recent-section" class="shelf-section is-hidden" aria-label="Recently played games">
+        <div class="section-head">
+          <h2 class="section-heading">Recently Played</h2>
+          <button type="button" id="clear-recent-btn" class="footer-action-btn">Clear History</button>
+        </div>
+        <div id="recent-grid" class="games-grid"></div>
+      </section>
+
+      <!-- Popular Games Section (Shown on default library view) -->
+      <section id="popular-section" class="shelf-section is-hidden" aria-label="Popular games">
+        <div class="section-head">
+          <h2 class="section-heading">Popular Games</h2>
+          <span class="section-sub">Top picks across featured studios</span>
+        </div>
+        <div id="popular-grid" class="games-grid"></div>
+      </section>
+
       <!-- Catalog Controls & Grid -->
       <section class="catalog-section" aria-label="Game library">
         <div class="catalog-toolbar">
           <div class="filter-tabs" role="tablist" aria-label="Filter games by category">
             <button type="button" role="tab" aria-selected="true" class="filter-tab is-active" data-category="all">All Games</button>
-            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="Arcade">Arcade</button>
-            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="Puzzle">Puzzle</button>
-            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="Classic">Classic</button>
-            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="Favorites">Favorites</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="racing">Racing &amp; Driving</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="sports">Sports &amp; Football</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="arcade">Arcade</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="casual">Casual</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="action">Action</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="adventure">Adventure</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="multiplayer">Multiplayer</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="puzzle">Puzzle</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="simulation">Simulation</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="strategy">Strategy</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="stickman">Stickman</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="horror">Horror</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="skiing">Skiing</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="favorites">Favorites</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="credits">Credits</button>
           </div>
 
-          <div class="search-box">
-            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
-            <input
-              type="search"
-              id="search-input"
-              class="search-input"
-              placeholder="Search games or controls..."
-              aria-label="Search games"
-            />
+          <div class="toolbar-controls">
+            <div class="search-box">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                placeholder="Search games by title, category, or studio..."
+                aria-label="Search games"
+              />
+            </div>
+            <select id="sort-select" class="sort-select" aria-label="Sort games">
+              <option value="default">Default order</option>
+              <option value="az">Name A–Z</option>
+              <option value="za">Name Z–A</option>
+            </select>
           </div>
         </div>
 
         <div id="catalog-status" class="catalog-status" aria-live="polite"></div>
 
         <div id="games-grid" class="games-grid">
-          <!-- Game cards populated from /games.json -->
+          <!-- Game cards populated from games.json and PlayKovo feed -->
         </div>
+
+        <div id="load-more-wrap" class="load-more-wrap is-hidden">
+          <button type="button" id="load-more-btn" class="btn-secondary btn-lg">Show More Games</button>
+        </div>
+
+        <section id="credits-section" class="credits-section is-hidden" aria-label="Credits">
+          <div class="credits-showcase">
+            <p class="credits-kicker">PlayDeck Credits &amp; Special Dedication</p>
+            <h1 class="credits-hero-text">
+              <span class="credits-statement">Gabriel Liker Ikke Skole!</span>
+              <span class="credits-love-line">M + V = <span class="credits-heart" aria-label="heart">❤</span></span>
+            </h1>
+            <div class="credits-actions">
+              <button type="button" id="credits-browse-btn" class="btn-primary btn-lg">Back to Games</button>
+              <button type="button" id="credits-search-btn" class="btn-secondary btn-lg">Search Library</button>
+            </div>
+          </div>
+
+          <div class="credits-providers">
+            <h2 class="credits-providers-heading">Game Providers &amp; Original Sources</h2>
+            <p class="credits-providers-sub">
+              All embedded browser games remain the work of their respective studios and embed directories.
+            </p>
+            <div class="credits-links-grid">
+              <a class="credits-source-link" href="https://playbolt.app/embed/" target="_blank" rel="noopener noreferrer">
+                <span class="credits-source-name">PlayBolt</span>
+                <span class="credits-source-desc">Arcade, racing, puzzle, word, and board embeds</span>
+              </a>
+              <a class="credits-source-link" href="https://catalog.playkovo.com/" target="_blank" rel="noopener noreferrer">
+                <span class="credits-source-name">PlayKovo</span>
+                <span class="credits-source-desc">Live JSON catalog feed</span>
+              </a>
+              <a class="credits-source-link" href="https://mentogames.com/for-websites" target="_blank" rel="noopener noreferrer">
+                <span class="credits-source-name">Mentogames</span>
+                <span class="credits-source-desc">HTML5 action, sports, and arcade games</span>
+              </a>
+              <a class="credits-source-link" href="https://www.uploadarcade.com/embeddable-games" target="_blank" rel="noopener noreferrer">
+                <span class="credits-source-name">Upload Arcade</span>
+                <span class="credits-source-desc">Original indie micro-arcade embeds</span>
+              </a>
+              <a class="credits-source-link" href="https://tibogames.com/" target="_blank" rel="noopener noreferrer">
+                <span class="credits-source-name">Tibo Games</span>
+                <span class="credits-source-desc">Classic card, puzzle, and board collections</span>
+              </a>
+              <a class="credits-source-link" href="https://gamezipper.com/" target="_blank" rel="noopener noreferrer">
+                <span class="credits-source-name">GameZipper</span>
+                <span class="credits-source-desc">Browser arcade, casual, and brain teasers</span>
+              </a>
+              <a class="credits-source-link" href="https://www.gamepix.com/" target="_blank" rel="noopener noreferrer">
+                <span class="credits-source-name">GamePix</span>
+                <span class="credits-source-desc">Stickman Hook Swing edition</span>
+              </a>
+              <a class="credits-source-link" href="https://www.bubbleshooter.net/" target="_blank" rel="noopener noreferrer">
+                <span class="credits-source-name">BubbleShooter</span>
+                <span class="credits-source-desc">Stickman Hook web embed</span>
+              </a>
+              <a class="credits-source-link" href="https://nisu.io/" target="_blank" rel="noopener noreferrer">
+                <span class="credits-source-name">Nisu</span>
+                <span class="credits-source-desc">Cork7 browser embed</span>
+              </a>
+            </div>
+          </div>
+        </section>
       </section>
     </main>
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <p class="footer-copy">PlayDeck · HTML, CSS &amp; JavaScript Iframe Catalog (<span id="footer-game-count" class="tabular-nums">0</span> Games)</p>
+        <p class="footer-copy">PlayDeck · <span id="footer-game-count" class="tabular-nums">0</span> Games · Embeds from Upload Arcade, PlayBolt, Mentogames, Tibo Games, PlayKovo, GameZipper, GamePix, BubbleShooter &amp; Nisu</p>
         <div class="footer-actions">
           <button type="button" id="clear-data-btn" class="footer-action-btn">Clear Saved Favorites</button>
         </div>
