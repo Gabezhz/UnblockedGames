@@ -8,6 +8,8 @@ const state = {
   favorites: new Set(),
   isLoading: true,
   errorMessage: '',
+  publicPrefix: './',
+  initialized: false,
 };
 
 const els = {
@@ -73,9 +75,16 @@ function createIframeFromJsonString(iframeHtml, fallbackTitle) {
     return null;
   }
 
-  const src = parsedIframe.getAttribute('src') || '';
-  if (!src || src.trim().toLowerCase().startsWith('javascript:')) {
+  let src = (parsedIframe.getAttribute('src') || '').trim();
+  if (!src || src.toLowerCase().startsWith('javascript:')) {
     return null;
+  }
+
+  if (src.startsWith('/games/')) {
+    src = `.${src}`;
+  }
+  if (state.publicPrefix === './public/' && src.startsWith('./games/')) {
+    src = `./public/${src.slice(2)}`;
   }
 
   const iframe = document.createElement('iframe');
@@ -400,7 +409,12 @@ async function initCatalog() {
   renderCatalog();
 
   try {
-    const response = await fetch('/games.json', { cache: 'no-store' });
+    let response = await fetch('./games.json', { cache: 'no-store' });
+    state.publicPrefix = './';
+    if (!response.ok) {
+      response = await fetch('./public/games.json', { cache: 'no-store' });
+      state.publicPrefix = './public/';
+    }
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
@@ -505,7 +519,11 @@ function bindEvents() {
   });
 }
 
-loadFavorites();
-syncCategoryControls();
-bindEvents();
-initCatalog();
+export function initApp() {
+  if (state.initialized) return;
+  state.initialized = true;
+  loadFavorites();
+  syncCategoryControls();
+  bindEvents();
+  initCatalog();
+}
