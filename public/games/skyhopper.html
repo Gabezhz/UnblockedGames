@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sky Hopper</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #0b1120;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        overflow: hidden;
+        user-select: none;
+      }
+      .hud {
+        width: min(94vw, 640px);
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 4px;
+        font-size: 14px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .hud strong { color: #f59e0b; }
+      .stage {
+        position: relative;
+        width: min(94vw, 640px);
+        aspect-ratio: 16 / 10;
+        max-height: calc(100vh - 64px);
+        background: #0f172a;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        overflow: hidden;
+        cursor: pointer;
+      }
+      canvas { width: 100%; height: 100%; display: block; }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: rgba(11, 17, 32, 0.85);
+        text-align: center;
+        padding: 24px;
+      }
+      .overlay.hidden { display: none; }
+      .overlay h2 { margin: 0; font-size: 26px; }
+      .overlay p { margin: 0; color: #94a3b8; font-size: 14px; max-width: 34ch; }
+      .primary-btn {
+        background: #f59e0b;
+        color: #0f172a;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 22px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hud">
+      <span>Score <strong id="score">0</strong></span>
+      <span>Best <strong id="best">0</strong></span>
+    </div>
+
+    <div class="stage" id="stage">
+      <canvas id="canvas" width="640" height="400"></canvas>
+      <div class="overlay" id="overlay">
+        <h2 id="overlay-title">Sky Hopper</h2>
+        <p id="overlay-desc">Press Space, Up Arrow, or Click/Tap to pulse your jet through each gate.</p>
+        <button type="button" class="primary-btn" id="start-btn">Take Off</button>
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      const stage = document.getElementById('stage');
+      const scoreEl = document.getElementById('score');
+      const bestEl = document.getElementById('best');
+      const overlay = document.getElementById('overlay');
+      const overlayTitle = document.getElementById('overlay-title');
+      const overlayDesc = document.getElementById('overlay-desc');
+      const startBtn = document.getElementById('start-btn');
+
+      const BEST_KEY = 'playdeck_hopper_best';
+      let best = Number(localStorage.getItem(BEST_KEY) || 0);
+      bestEl.textContent = best;
+
+      let state = 'TITLE_MENU';
+      let player = { x: 140, y: 190, vy: 0, r: 13 };
+      let gates = [];
+      let score = 0;
+      let frame = 0;
+
+      function startGame() {
+        player = { x: 140, y: 190, vy: 0, r: 13 };
+        gates = [];
+        score = 0;
+        frame = 0;
+        scoreEl.textContent = '0';
+        state = 'PLAYING';
+        overlay.classList.add('hidden');
+        hop();
+      }
+
+      function hop() {
+        if (state !== 'PLAYING') return;
+        player.vy = -6.2;
+      }
+
+      function endGame() {
+        state = 'GAME_OVER';
+        if (score > best) {
+          best = score;
+          localStorage.setItem(BEST_KEY, String(best));
+          bestEl.textContent = best;
+        }
+        overlayTitle.textContent = 'Flight Ended';
+        overlayDesc.textContent = `Passed ${score} gate(s).`;
+        startBtn.textContent = 'Fly Again';
+        overlay.classList.remove('hidden');
+      }
+
+      function update() {
+        if (state !== 'PLAYING') return;
+        frame++;
+        player.vy += 0.32;
+        player.y += player.vy;
+
+        if (player.y - player.r < 0 || player.y + player.r > canvas.height) {
+          endGame();
+          return;
+        }
+
+        if (frame % 95 === 0) {
+          const gap = 128;
+          const topH = 50 + Math.random() * (canvas.height - gap - 100);
+          gates.push({ x: canvas.width + 20, w: 52, topH, gap, passed: false });
+        }
+
+        for (let i = gates.length - 1; i >= 0; i--) {
+          const g = gates[i];
+          g.x -= 3.2;
+
+          if (player.x + player.r > g.x && player.x - player.r < g.x + g.w) {
+            if (player.y - player.r < g.topH || player.y + player.r > g.topH + g.gap) {
+              endGame();
+              return;
+            }
+          }
+
+          if (!g.passed && g.x + g.w < player.x) {
+            g.passed = true;
+            score++;
+            scoreEl.textContent = score;
+          }
+
+          if (g.x + g.w < -10) gates.splice(i, 1);
+        }
+      }
+
+      function draw() {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        gates.forEach((g) => {
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(g.x, 0, g.w, g.topH);
+          ctx.fillRect(g.x, g.topH + g.gap, g.w, canvas.height - (g.topH + g.gap));
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(g.x - 3, g.topH - 12, g.w + 6, 12);
+          ctx.fillRect(g.x - 3, g.topH + g.gap, g.w + 6, 12);
+        });
+
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(player.x + 4, player.y - 3, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.target === startBtn) return;
+        if (state === 'PLAYING') hop();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (state === 'TITLE_MENU' || state === 'GAME_OVER') startGame();
+          else hop();
+        }
+      });
+
+      startBtn.addEventListener('click', startGame);
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>
