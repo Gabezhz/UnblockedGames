@@ -1,0 +1,205 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared security primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidBoundedIdList(listVal, maxLen) {
+      return listVal is list
+        && listVal.size() <= maxLen
+        && (listVal.size() == 0 || isValidId(listVal[0]));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'studyGoal',
+          'favorites',
+          'recentIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'studyGoal',
+          'favorites',
+          'recentIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 48
+        && data.studyGoal is string
+        && data.studyGoal.size() <= 80
+        && isValidBoundedIdList(data.favorites, 200)
+        && isValidBoundedIdList(data.recentIds, 12)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGameProgress(data, userId, gameId) {
+      return data.keys().hasAll([
+          'uid',
+          'gameId',
+          'gameTitle',
+          'status',
+          'level',
+          'bestScore',
+          'checkpointNote',
+          'playMinutes',
+          'sessionsCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'gameId',
+          'gameTitle',
+          'status',
+          'level',
+          'bestScore',
+          'checkpointNote',
+          'playMinutes',
+          'sessionsCount',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidId(data.gameId)
+        && data.gameId == gameId
+        && data.gameTitle is string
+        && data.gameTitle.size() >= 1
+        && data.gameTitle.size() <= 120
+        && data.status in ['playing', 'completed', 'paused', 'wishlist']
+        && data.level is string
+        && data.level.size() <= 64
+        && data.bestScore is string
+        && data.bestScore.size() <= 48
+        && data.checkpointNote is string
+        && data.checkpointNote.size() <= 500
+        && data.playMinutes is number
+        && data.playMinutes >= 0
+        && data.playMinutes <= 100000
+        && data.sessionsCount is number
+        && data.sessionsCount >= 0
+        && data.sessionsCount <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId)
+        && isOwner(userId)
+        && existing().uid == request.auth.uid;
+
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'studyGoal', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['favorites', 'recentIds', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'studyGoal', 'favorites', 'recentIds', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && existing().uid == request.auth.uid;
+
+      match /gameProgress/{gameId} {
+        allow get: if isValidId(userId)
+          && isValidId(gameId)
+          && isOwner(userId)
+          && existing().uid == request.auth.uid;
+
+        allow list: if isValidId(userId)
+          && isOwner(userId)
+          && existing().uid == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(gameId)
+          && isVerifiedOwner(userId)
+          && isValidGameProgress(incoming(), userId, gameId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid;
+
+        allow update: if isValidId(userId)
+          && isValidId(gameId)
+          && isVerifiedOwner(userId)
+          && isValidGameProgress(incoming(), userId, gameId)
+          && incoming().uid == existing().uid
+          && incoming().gameId == existing().gameId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && get(/databases/$(database)/documents/users/$(userId)).data.uid == request.auth.uid
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'gameTitle',
+              'status',
+              'level',
+              'bestScore',
+              'checkpointNote',
+              'playMinutes',
+              'sessionsCount',
+              'updatedAt'
+            ])
+          );
+
+        allow delete: if isValidId(userId)
+          && isValidId(gameId)
+          && isVerifiedOwner(userId)
+          && existing().uid == request.auth.uid;
+      }
+    }
+  }
+}

@@ -1,6 +1,19 @@
+import {
+  deleteCloudGameProgress,
+  ensureUserProfile,
+  saveCloudGameProgress,
+  signInWithGoogle,
+  signOutAccount,
+  subscribeAuth,
+  subscribeGameProgressList,
+  subscribeUserProfile,
+  syncUserLibraryLists,
+  updateUserProfileInfo,
+} from './firebase.js';
+
 const FAVORITES_KEY = 'playdeck_favorites_v1';
 const RECENT_KEY = 'playdeck_recent_v1';
-const PLAYKOVO_API = 'https://playkovo.com/api/embed-games?format=json';
+const LOCAL_PROGRESS_KEY = 'studyexams_progress_v1';
 const PAGE_SIZE = 36;
 const EMBED_TIMEOUT_MS = 10000;
 
@@ -20,26 +33,45 @@ const CATEGORY_ALIASES = {
   skiing: ['skiing', 'ski', 'snowboard'],
 };
 
+const STATUS_LABELS = {
+  playing: 'Playing',
+  completed: 'Completed',
+  paused: 'Paused',
+  wishlist: 'Want to Play',
+};
+
 const state = {
   games: [],
   activeCategory: 'all',
+  progressFilter: 'all',
   searchQuery: '',
   sortOrder: 'default',
   visibleLimit: PAGE_SIZE,
   currentGameId: null,
   favorites: new Set(),
   recentIds: [],
+  progressMap: new Map(),
+  user: null,
+  userProfile: null,
+  unsubProfile: null,
+  unsubProgress: null,
   isLoading: true,
   errorMessage: '',
   publicPrefix: './',
   initialized: false,
   embedTimeoutId: null,
+  sessionStartMs: null,
+  sessionTimerId: null,
 };
 
 const els = {
   navLinks: document.querySelectorAll('[data-nav-category]'),
   filterTabs: document.querySelectorAll('[data-category]'),
+  progressFilterTabs: document.querySelectorAll('[data-progress-filter]'),
+  accountActionBtn: document.getElementById('account-action-btn'),
+  accountActionLabel: document.getElementById('account-action-label'),
   randomBtn: document.getElementById('random-game-btn'),
+  heroRandomBtn: document.getElementById('hero-random-btn'),
   brandLink: document.getElementById('brand-link'),
   heroSection: document.getElementById('hero-section'),
   heroTitle: document.getElementById('hero-title'),
@@ -48,6 +80,12 @@ const els = {
   heroControlsHint: document.getElementById('hero-controls-hint'),
   heroMediaTrigger: document.getElementById('hero-media-trigger'),
   heroImage: document.getElementById('hero-image'),
+  snapshotBar: document.getElementById('snapshot-bar'),
+  statTotalGames: document.getElementById('stat-total-games'),
+  statSavedCount: document.getElementById('stat-saved-count'),
+  statCompletedCount: document.getElementById('stat-completed-count'),
+  statAccountState: document.getElementById('stat-account-state'),
+  snapshotTriggers: document.querySelectorAll('[data-open-account]'),
   theaterSection: document.getElementById('theater-section'),
   theaterTitle: document.getElementById('theater-title'),
   theaterSubtitle: document.getElementById('theater-subtitle'),
@@ -65,6 +103,16 @@ const els = {
   favoriteTheaterLabel: document.getElementById('favorite-theater-label'),
   reloadGameBtn: document.getElementById('reload-game-btn'),
   fullscreenBtn: document.getElementById('fullscreen-btn'),
+  theaterProgressForm: document.getElementById('theater-progress-form'),
+  progressSyncHint: document.getElementById('progress-sync-hint'),
+  sessionTimerReadout: document.getElementById('session-timer-readout'),
+  progressSigninInlineBtn: document.getElementById('progress-signin-inline-btn'),
+  progressStatusInput: document.getElementById('progress-status-input'),
+  progressLevelInput: document.getElementById('progress-level-input'),
+  progressScoreInput: document.getElementById('progress-score-input'),
+  progressNoteInput: document.getElementById('progress-note-input'),
+  progressSaveBtn: document.getElementById('progress-save-btn'),
+  progressFeedback: document.getElementById('progress-feedback'),
   recentSection: document.getElementById('recent-section'),
   recentGrid: document.getElementById('recent-grid'),
   clearRecentBtn: document.getElementById('clear-recent-btn'),
@@ -77,9 +125,28 @@ const els = {
   loadMoreWrap: document.getElementById('load-more-wrap'),
   loadMoreBtn: document.getElementById('load-more-btn'),
   toolbarControls: document.querySelector('.toolbar-controls'),
+  accountSection: document.getElementById('account-section'),
+  accountHeading: document.getElementById('account-heading'),
+  accountSubtitle: document.getElementById('account-subtitle'),
+  accountSignedOutBox: document.getElementById('account-signed-out-box'),
+  googleSigninBtn: document.getElementById('google-signin-btn'),
+  authErrorMsg: document.getElementById('auth-error-msg'),
+  accountProfileForm: document.getElementById('account-profile-form'),
+  profileAvatarCircle: document.getElementById('profile-avatar-circle'),
+  profileEmailText: document.getElementById('profile-email-text'),
+  profileStatsText: document.getElementById('profile-stats-text'),
+  signoutBtn: document.getElementById('signout-btn'),
+  profileNameInput: document.getElementById('profile-name-input'),
+  profileGoalInput: document.getElementById('profile-goal-input'),
+  profileSaveBtn: document.getElementById('profile-save-btn'),
+  profileFeedback: document.getElementById('profile-feedback'),
+  accountProgressList: document.getElementById('account-progress-list'),
   creditsSection: document.getElementById('credits-section'),
   creditsBrowseBtn: document.getElementById('credits-browse-btn'),
   creditsSearchBtn: document.getElementById('credits-search-btn'),
+  creditsGamesSection: document.getElementById('credits-games-section'),
+  creditsGamesList: document.getElementById('credits-games-list'),
+  creditsGamesBrowseBtn: document.getElementById('credits-games-browse-btn'),
   footerGameCount: document.getElementById('footer-game-count'),
   clearDataBtn: document.getElementById('clear-data-btn'),
 };
@@ -104,11 +171,36 @@ function loadStoredLists() {
   } catch {
     state.recentIds = [];
   }
+
+  try {
+    const rawProgress = localStorage.getItem(LOCAL_PROGRESS_KEY);
+    if (rawProgress) {
+      const parsed = JSON.parse(rawProgress);
+      if (parsed && typeof parsed === 'object') {
+        state.progressMap = new Map(Object.entries(parsed));
+      }
+    }
+  } catch {
+    state.progressMap = new Map();
+  }
 }
 
 function saveFavorites() {
+  const favArr = Array.from(state.favorites);
   try {
-    localStorage.setItem(FAVORITES_KEY, JSON.stringify(Array.from(state.favorites)));
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favArr));
+  } catch {
+    // Ignore quota errors
+  }
+  if (state.user?.uid) {
+    syncUserLibraryLists(state.user.uid, favArr, state.recentIds).catch(() => {});
+  }
+}
+
+function saveLocalProgressMap() {
+  try {
+    const obj = Object.fromEntries(state.progressMap.entries());
+    localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(obj));
   } catch {
     // Ignore quota errors
   }
@@ -121,6 +213,9 @@ function recordRecent(gameId) {
   } catch {
     // Ignore quota errors
   }
+  if (state.user?.uid) {
+    syncUserLibraryLists(state.user.uid, Array.from(state.favorites), state.recentIds).catch(() => {});
+  }
 }
 
 function clearEmbedTimer() {
@@ -130,10 +225,43 @@ function clearEmbedTimer() {
   }
 }
 
+function stopSessionTimer() {
+  if (state.sessionTimerId) {
+    clearInterval(state.sessionTimerId);
+    state.sessionTimerId = null;
+  }
+  state.sessionStartMs = null;
+  if (els.sessionTimerReadout) {
+    els.sessionTimerReadout.textContent = 'Session 00:00';
+  }
+}
+
+function startSessionTimer() {
+  stopSessionTimer();
+  state.sessionStartMs = Date.now();
+  const updateDisplay = () => {
+    if (!state.sessionStartMs || !els.sessionTimerReadout) return;
+    const totalSec = Math.max(0, Math.floor((Date.now() - state.sessionStartMs) / 1000));
+    const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    const secs = String(totalSec % 60).padStart(2, '0');
+    els.sessionTimerReadout.textContent = `Session ${mins}:${secs}`;
+  };
+  updateDisplay();
+  state.sessionTimerId = setInterval(updateDisplay, 1000);
+}
+
 function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = String(text ?? '');
   return div.innerHTML;
+}
+
+function formatDuration(totalMinutes) {
+  const mins = Math.max(0, Math.round(Number(totalMinutes) || 0));
+  if (mins < 60) return `${mins}m`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return m > 0 ? `${h}h ${m}m` : `${h}h`;
 }
 
 function createIframeFromJsonString(iframeHtml, fallbackTitle) {
@@ -250,7 +378,6 @@ function getFilteredGames() {
 
     const searchable = [
       game.title,
-      game.provider,
       game.category,
       game.controls,
       game.description,
@@ -284,6 +411,11 @@ function syncCategoryControls() {
     const isActive = link.dataset.navCategory === state.activeCategory;
     link.classList.toggle('is-active', isActive);
   });
+
+  els.progressFilterTabs.forEach((tab) => {
+    const isActive = tab.dataset.progressFilter === state.progressFilter;
+    tab.classList.toggle('is-active', isActive);
+  });
 }
 
 function setCategory(category) {
@@ -291,6 +423,7 @@ function setCategory(category) {
   state.visibleLimit = PAGE_SIZE;
   syncCategoryControls();
   renderHero();
+  renderSnapshotBar();
   renderShelves();
   renderCatalog();
 }
@@ -315,6 +448,27 @@ function updateTheaterFavoriteButton() {
   els.favoriteTheaterLabel.textContent = isFav ? 'Saved' : 'Save';
 }
 
+function populateTheaterProgressForm(game) {
+  const existing = state.progressMap.get(game.id);
+  els.progressStatusInput.value = existing?.status || 'playing';
+  els.progressLevelInput.value = existing?.level || '';
+  els.progressScoreInput.value = existing?.bestScore || '';
+  els.progressNoteInput.value = existing?.checkpointNote || '';
+  els.progressFeedback.classList.add('is-hidden');
+  els.progressFeedback.classList.remove('is-error');
+
+  if (state.user) {
+    els.progressSyncHint.textContent = `Cloud save enabled for ${
+      state.userProfile?.displayName || state.user.displayName || 'your account'
+    }.`;
+    els.progressSigninInlineBtn.classList.add('is-hidden');
+  } else {
+    els.progressSyncHint.textContent =
+      'Saving locally on this browser. Sign in to sync progress across devices.';
+    els.progressSigninInlineBtn.classList.remove('is-hidden');
+  }
+}
+
 function launchGame(gameId) {
   const game = state.games.find((g) => g.id === gameId);
   if (!game) return;
@@ -323,13 +477,16 @@ function launchGame(gameId) {
   recordRecent(game.id);
 
   els.heroSection.classList.add('is-hidden');
+  els.snapshotBar.classList.add('is-hidden');
   els.theaterSection.classList.remove('is-hidden');
 
   els.theaterTitle.textContent = game.title;
-  els.theaterSubtitle.textContent = [game.category, game.provider, game.controls].filter(Boolean).join(' · ');
+  els.theaterSubtitle.textContent = [game.category, game.controls].filter(Boolean).join(' · ');
   els.theaterDescription.textContent = game.description || '';
 
   updateTheaterFavoriteButton();
+  populateTheaterProgressForm(game);
+  startSessionTimer();
   mountGameIframe(game);
   renderShelves();
   renderCatalog();
@@ -370,11 +527,16 @@ function mountGameIframe(game) {
     clearEmbedTimer();
     els.stageLoading.classList.add('is-hidden');
 
-    // Detect instant same-origin / blocked error pages if accessible
     const elapsed = Date.now() - startMs;
     try {
       const doc = iframe.contentDocument;
-      if (doc && doc.body && doc.body.innerText && /404|refused to connect|blocked/i.test(doc.body.innerText) && elapsed < 1500) {
+      if (
+        doc &&
+        doc.body &&
+        doc.body.innerText &&
+        /404|refused to connect|blocked/i.test(doc.body.innerText) &&
+        elapsed < 1500
+      ) {
         showStageError(`${game.title} returned an error page or blocked embedding.`);
         return;
       }
@@ -398,19 +560,25 @@ function mountGameIframe(game) {
 
 function closeTheater() {
   clearEmbedTimer();
+  stopSessionTimer();
   state.currentGameId = null;
   els.iframeMount.innerHTML = '';
   els.stageLoading.classList.add('is-hidden');
   els.stageError.classList.add('is-hidden');
   els.theaterSection.classList.add('is-hidden');
   renderHero();
+  renderSnapshotBar();
   renderShelves();
   renderCatalog();
 }
 
 function launchRandomGame() {
   if (!state.games.length) return;
-  if (state.activeCategory === 'credits') {
+  if (
+    state.activeCategory === 'credits' ||
+    state.activeCategory === 'credits-games' ||
+    state.activeCategory === 'account'
+  ) {
     setCategory('all');
   }
   const pool =
@@ -423,7 +591,12 @@ function launchRandomGame() {
 
 function renderHero() {
   const featured = state.games.find((g) => g.featured) || state.games[0];
-  if (!featured || state.currentGameId || state.activeCategory === 'credits') {
+  const isSpecialTab =
+    state.activeCategory === 'credits' ||
+    state.activeCategory === 'credits-games' ||
+    state.activeCategory === 'account';
+
+  if (!featured || state.currentGameId || isSpecialTab) {
     els.heroSection.classList.add('is-hidden');
     return;
   }
@@ -432,7 +605,7 @@ function renderHero() {
   els.heroTitle.textContent = featured.title;
   els.heroDescription.textContent = featured.description || '';
   els.heroPlayBtn.textContent = `Play ${featured.title}`;
-  els.heroControlsHint.textContent = [featured.category, featured.provider, featured.controls].filter(Boolean).join(' · ');
+  els.heroControlsHint.textContent = [featured.category, featured.controls].filter(Boolean).join(' · ');
 
   if (featured.thumbnail) {
     els.heroMediaTrigger.innerHTML = '';
@@ -451,14 +624,48 @@ function renderHero() {
   els.heroMediaTrigger.onclick = triggerPlay;
 }
 
+function renderSnapshotBar() {
+  const isSpecialTab =
+    state.activeCategory === 'credits' ||
+    state.activeCategory === 'credits-games' ||
+    state.activeCategory === 'account';
+
+  if (state.isLoading || state.games.length === 0 || state.currentGameId || isSpecialTab) {
+    els.snapshotBar.classList.add('is-hidden');
+    return;
+  }
+
+  const entries = Array.from(state.progressMap.values());
+  const completedCount = entries.filter((item) => item.status === 'completed').length;
+
+  els.snapshotBar.classList.remove('is-hidden');
+  els.statTotalGames.textContent = String(state.games.length);
+  els.statSavedCount.textContent = String(entries.length);
+  els.statCompletedCount.textContent = String(completedCount);
+  els.statAccountState.textContent = state.user ? 'Cloud Synced' : 'Local Mode';
+}
+
 function renderCardMarkup(game) {
   const isFav = state.favorites.has(game.id);
   const isPlaying = state.currentGameId === game.id;
+  const saved = state.progressMap.get(game.id);
   const thumbMarkup = game.thumbnail
     ? `<img src="${escapeHtml(game.thumbnail)}" alt="${escapeHtml(game.title)} cover art" referrerpolicy="no-referrer" loading="lazy" />`
     : getSvgFallbackMarkup(game.svgType, game.title);
 
-  const metaLine = [game.category, game.provider].filter(Boolean).join(' · ');
+  const progressParts = [];
+  if (saved) {
+    if (saved.level) progressParts.push(saved.level);
+    if (saved.bestScore) progressParts.push(`Best ${saved.bestScore}`);
+    if (!saved.level && !saved.bestScore) {
+      progressParts.push(STATUS_LABELS[saved.status] || 'Saved');
+    }
+  }
+  const progressText = progressParts.join(' · ');
+
+  let playLabel = 'Play Game';
+  if (isPlaying) playLabel = 'Playing Now';
+  else if (saved) playLabel = 'Resume';
 
   return `
     <article class="game-card${isPlaying ? ' is-playing' : ''}" data-game-id="${escapeHtml(game.id)}">
@@ -480,11 +687,20 @@ function renderCardMarkup(game) {
             </svg>
           </button>
         </div>
-        <p class="game-card-meta">${escapeHtml(metaLine)}</p>
+        <p class="game-card-meta">
+          <span>${escapeHtml(game.category || '')}</span>
+          ${
+            progressText
+              ? `<span aria-hidden="true"> · </span><span class="game-card-progress-line${
+                  saved?.status === 'completed' ? ' is-completed' : ''
+                }">${escapeHtml(progressText)}</span>`
+              : ''
+          }
+        </p>
         <p class="game-card-desc">${escapeHtml(game.description)}</p>
         <div class="game-card-footer">
           <button type="button" class="btn-primary game-play-btn" data-launch-id="${escapeHtml(game.id)}">
-            ${isPlaying ? 'Playing Now' : 'Play Game'}
+            ${escapeHtml(playLabel)}
           </button>
         </div>
       </div>
@@ -507,7 +723,12 @@ function attachImageFallbacks(container) {
 }
 
 function renderShelves() {
-  if (state.isLoading || state.games.length === 0 || state.activeCategory === 'credits') {
+  const isSpecialTab =
+    state.activeCategory === 'credits' ||
+    state.activeCategory === 'credits-games' ||
+    state.activeCategory === 'account';
+
+  if (state.isLoading || state.games.length === 0 || isSpecialTab) {
     els.recentSection.classList.add('is-hidden');
     els.popularSection.classList.add('is-hidden');
     return;
@@ -539,22 +760,190 @@ function renderShelves() {
   els.popularSection.classList.add('is-hidden');
 }
 
+function renderAccountUI() {
+  const user = state.user;
+  const profile = state.userProfile;
+
+  if (user) {
+    const displayName = profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Student';
+    els.accountActionLabel.textContent = displayName.slice(0, 14);
+    els.accountActionBtn.classList.remove('btn-primary');
+    els.accountActionBtn.classList.add('btn-secondary');
+
+    els.accountHeading.textContent = `Welcome back, ${displayName}`;
+    els.accountSubtitle.textContent =
+      profile?.studyGoal || 'Your saved levels, high scores, and checkpoint codes are synced to your account.';
+    els.accountSignedOutBox.classList.add('is-hidden');
+    els.accountProfileForm.classList.remove('is-hidden');
+
+    els.profileAvatarCircle.textContent = displayName.charAt(0).toUpperCase() || 'S';
+    els.profileEmailText.textContent = user.email || 'Signed in';
+
+    const entries = Array.from(state.progressMap.values());
+    const totalMins = entries.reduce((sum, item) => sum + (Number(item.playMinutes) || 0), 0);
+    const completed = entries.filter((item) => item.status === 'completed').length;
+    els.profileStatsText.textContent = `${entries.length} games tracked · ${completed} completed · ${formatDuration(
+      totalMins
+    )} played`;
+
+    if (document.activeElement !== els.profileNameInput) {
+      els.profileNameInput.value = displayName;
+    }
+    if (document.activeElement !== els.profileGoalInput) {
+      els.profileGoalInput.value = profile?.studyGoal || '';
+    }
+  } else {
+    els.accountActionLabel.textContent = 'Sign In';
+    els.accountActionBtn.classList.add('btn-primary');
+    els.accountActionBtn.classList.remove('btn-secondary');
+
+    els.accountHeading.textContent = 'Save your progress in every game';
+    els.accountSubtitle.textContent =
+      'Sign in with Google to keep your levels, high scores, favorites, and checkpoint codes synced across devices.';
+    els.accountSignedOutBox.classList.remove('is-hidden');
+    els.accountProfileForm.classList.add('is-hidden');
+  }
+
+  renderAccountProgressList();
+  renderSnapshotBar();
+
+  if (state.currentGameId) {
+    const activeGame = state.games.find((g) => g.id === state.currentGameId);
+    if (activeGame) {
+      if (state.user) {
+        els.progressSyncHint.textContent = `Cloud save enabled for ${
+          state.userProfile?.displayName || state.user.displayName || 'your account'
+        }.`;
+        els.progressSigninInlineBtn.classList.add('is-hidden');
+      } else {
+        els.progressSyncHint.textContent =
+          'Saving locally on this browser. Sign in to sync progress across devices.';
+        els.progressSigninInlineBtn.classList.remove('is-hidden');
+      }
+    }
+  }
+}
+
+function renderAccountProgressList() {
+  if (!els.accountProgressList) return;
+
+  const entries = Array.from(state.progressMap.values()).filter((entry) => {
+    if (state.progressFilter === 'all') return true;
+    return entry.status === state.progressFilter;
+  });
+
+  entries.sort((a, b) => {
+    const aMs = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : Number(a.localUpdatedAt || 0);
+    const bMs = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : Number(b.localUpdatedAt || 0);
+    return bMs - aMs;
+  });
+
+  if (entries.length === 0) {
+    els.accountProgressList.innerHTML = `
+      <div class="empty-state">
+        <h2>${state.progressFilter === 'all' ? 'No saved progress yet' : 'No games in this status'}</h2>
+        <p>Launch any game and use the Save Game Progress bar below the screen to record your level, high score, or save code.</p>
+        <button type="button" class="btn-primary" id="progress-empty-browse-btn">Browse Games</button>
+      </div>
+    `;
+    document.getElementById('progress-empty-browse-btn')?.addEventListener('click', () => {
+      setCategory('all');
+    });
+    return;
+  }
+
+  els.accountProgressList.innerHTML = entries
+    .map((entry) => {
+      const game = state.games.find((g) => g.id === entry.gameId);
+      const title = game?.title || entry.gameTitle || entry.gameId;
+      const thumbMarkup = game?.thumbnail
+        ? `<img src="${escapeHtml(game.thumbnail)}" alt="${escapeHtml(title)} cover" referrerpolicy="no-referrer" loading="lazy" />`
+        : getSvgFallbackMarkup(game?.svgType || 'arcade', title);
+
+      const metaItems = [];
+      if (entry.level) metaItems.push(entry.level);
+      if (entry.bestScore) metaItems.push(`Best ${entry.bestScore}`);
+      if (entry.playMinutes > 0) metaItems.push(`${formatDuration(entry.playMinutes)} played`);
+      const metaTail = metaItems.length ? ` · ${metaItems.join(' · ')}` : '';
+
+      return `
+        <article class="progress-entry-card" data-progress-game-id="${escapeHtml(entry.gameId)}">
+          <div class="progress-entry-thumb">${thumbMarkup}</div>
+          <div class="progress-entry-body">
+            <h3 class="progress-entry-title">${escapeHtml(title)}</h3>
+            <p class="progress-entry-meta tabular-nums">
+              <span class="progress-entry-status${entry.status === 'completed' ? ' is-completed' : ''}">
+                ${escapeHtml(STATUS_LABELS[entry.status] || 'Playing')}
+              </span>${escapeHtml(metaTail)}
+            </p>
+            ${
+              entry.checkpointNote
+                ? `<p class="progress-entry-note" title="${escapeHtml(entry.checkpointNote)}">${escapeHtml(
+                    entry.checkpointNote
+                  )}</p>`
+                : ''
+            }
+            <div class="progress-entry-actions">
+              <button type="button" class="btn-primary" data-resume-game-id="${escapeHtml(entry.gameId)}">Resume</button>
+              <button type="button" class="btn-ghost" data-delete-progress-id="${escapeHtml(entry.gameId)}">Remove</button>
+            </div>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+
+  els.accountProgressList.querySelectorAll('img').forEach((img) => {
+    img.addEventListener('error', () => {
+      const card = img.closest('.progress-entry-card');
+      const id = card?.dataset.progressGameId;
+      const game = state.games.find((g) => g.id === id);
+      const wrap = img.parentElement;
+      if (wrap) wrap.innerHTML = getSvgFallbackMarkup(game?.svgType || 'arcade', game?.title || 'Game');
+    });
+  });
+}
+
+function renderCreditsGames() {
+  if (!els.creditsGamesList) return;
+  const sorted = [...state.games].sort((a, b) => a.title.localeCompare(b.title));
+  els.creditsGamesList.innerHTML = sorted
+    .map(
+      (game) => `
+        <div class="credits-directory-row">
+          <span class="credits-directory-title">${escapeHtml(game.title)}</span>
+          <span class="credits-directory-source">${escapeHtml(game.provider || 'Original Studio')}</span>
+        </div>
+      `
+    )
+    .join('');
+}
+
 function renderCatalog() {
   const isCredits = state.activeCategory === 'credits';
-  els.creditsSection.classList.toggle('is-hidden', !isCredits);
-  els.toolbarControls.classList.toggle('is-hidden', isCredits);
-  els.catalogStatus.classList.toggle('is-hidden', isCredits);
-  els.gamesGrid.classList.toggle('is-hidden', isCredits);
+  const isCreditsGames = state.activeCategory === 'credits-games';
+  const isAccount = state.activeCategory === 'account';
+  const isSpecialTab = isCredits || isCreditsGames || isAccount;
 
-  if (isCredits) {
+  els.creditsSection.classList.toggle('is-hidden', !isCredits);
+  els.creditsGamesSection.classList.toggle('is-hidden', !isCreditsGames);
+  els.accountSection.classList.toggle('is-hidden', !isAccount);
+  els.toolbarControls.classList.toggle('is-hidden', isSpecialTab);
+  els.catalogStatus.classList.toggle('is-hidden', isSpecialTab);
+  els.gamesGrid.classList.toggle('is-hidden', isSpecialTab);
+
+  if (isSpecialTab) {
     els.loadMoreWrap.classList.add('is-hidden');
     els.footerGameCount.textContent = String(state.games.length);
     els.randomBtn.disabled = state.games.length === 0;
+    if (els.heroRandomBtn) els.heroRandomBtn.disabled = state.games.length === 0;
+    if (isCreditsGames) renderCreditsGames();
+    if (isAccount) renderAccountUI();
     return;
   }
 
   if (state.isLoading) {
-    els.catalogStatus.textContent = 'Loading game library...';
+    els.catalogStatus.textContent = 'Loading...';
     els.gamesGrid.innerHTML = '';
     els.loadMoreWrap.classList.add('is-hidden');
     return;
@@ -577,6 +966,7 @@ function renderCatalog() {
   const filtered = getFilteredGames();
   els.footerGameCount.textContent = String(state.games.length);
   els.randomBtn.disabled = state.games.length === 0;
+  if (els.heroRandomBtn) els.heroRandomBtn.disabled = state.games.length === 0;
 
   if (state.games.length === 0) {
     els.catalogStatus.textContent = '0 games in catalog';
@@ -615,13 +1005,13 @@ function renderCatalog() {
   const visibleSlice = filtered.slice(0, state.visibleLimit);
   const remaining = filtered.length - visibleSlice.length;
 
-  els.catalogStatus.textContent = `Showing ${visibleSlice.length} of ${filtered.length} games (${state.games.length} total in library)`;
+  els.catalogStatus.textContent = `Showing ${visibleSlice.length} of ${filtered.length} (${state.games.length} total)`;
   els.gamesGrid.innerHTML = visibleSlice.map(renderCardMarkup).join('');
   attachImageFallbacks(els.gamesGrid);
 
   if (remaining > 0) {
     els.loadMoreWrap.classList.remove('is-hidden');
-    els.loadMoreBtn.textContent = `Show More Games (${remaining} remaining)`;
+    els.loadMoreBtn.textContent = `Load More (${remaining} left)`;
   } else {
     els.loadMoreWrap.classList.add('is-hidden');
   }
@@ -633,48 +1023,6 @@ async function fetchJsonArray(url) {
   const data = await response.json();
   if (!Array.isArray(data)) throw new Error('games.json must contain an array.');
   return data;
-}
-
-function formatCategoryLabel(raw) {
-  if (!raw) return 'Arcade';
-  const s = String(raw).trim().toLowerCase();
-  if (s === 'racing' || s === 'driving' || s === 'drift') return 'Racing & Driving';
-  if (s === 'sports' || s === 'football' || s === 'soccer') return 'Sports & Football';
-  if (s === 'skiing') return 'Skiing';
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-function normalizePlayKovoGame(raw) {
-  if (!raw || !raw.title || !raw.embedUrl) return null;
-  let url;
-  try {
-    url = new URL(raw.embedUrl);
-  } catch {
-    return null;
-  }
-  if (url.protocol !== 'https:' || (url.hostname !== 'playkovo.com' && !url.hostname.endsWith('.playkovo.com'))) {
-    return null;
-  }
-
-  const cats = Array.isArray(raw.categories) ? raw.categories : [];
-  const tags = Array.isArray(raw.tags) ? raw.tags : [];
-  const primaryCat = formatCategoryLabel(cats[0] || 'arcade');
-  const firstControlLine = raw.controls ? String(raw.controls).split(/\r?\n/)[0].trim() : 'Keyboard / Mouse';
-
-  return {
-    id: `playkovo-${raw.slug || raw.id}`,
-    title: String(raw.title),
-    provider: 'PlayKovo',
-    category: primaryCat,
-    categories: cats,
-    tags,
-    controls: firstControlLine.length > 36 ? 'Keyboard / Mouse / Touch' : firstControlLine,
-    description: String(raw.shortDescription || raw.description || ''),
-    thumbnail: String(raw.thumbnailUrl || raw.coverUrl || ''),
-    featured: false,
-    popular: raw.slug === 'kingdom-realms-tower-defense' || raw.slug === 'drift-hunters-pro',
-    iframe: `<iframe src="${escapeHtml(url.href)}" title="${escapeHtml(raw.title)}" loading="lazy" allow="fullscreen; autoplay; gamepad; pointer-lock" allowfullscreen></iframe>`,
-  };
 }
 
 function extractCanonicalUrl(iframeHtml) {
@@ -711,41 +1059,207 @@ async function fetchLocalGames() {
   }
 }
 
-async function fetchPlayKovoGames() {
-  const response = await fetch(PLAYKOVO_API);
-  if (!response.ok) throw new Error(`Feed unavailable (${response.status})`);
-  const data = await response.json();
-  const list = Array.isArray(data?.games) ? data.games : [];
-  return list.map(normalizePlayKovoGame).filter(Boolean);
-}
-
 async function initCatalog() {
   state.isLoading = true;
   state.errorMessage = '';
+  renderSnapshotBar();
   renderShelves();
   renderCatalog();
 
-  const [localResult, playKovoResult] = await Promise.allSettled([
-    fetchLocalGames(),
-    fetchPlayKovoGames(),
-  ]);
-
-  const localGames = localResult.status === 'fulfilled' ? localResult.value : [];
-  const playKovoGames = playKovoResult.status === 'fulfilled' ? playKovoResult.value : [];
-
-  if (localResult.status === 'rejected' && playKovoResult.status === 'rejected') {
+  try {
+    const localGames = await fetchLocalGames();
+    state.games = deduplicateGames(localGames);
     state.isLoading = false;
-    state.errorMessage = 'Could not load games.json or the PlayKovo game feed.';
+    renderHero();
+    renderSnapshotBar();
     renderShelves();
     renderCatalog();
-    return;
+    if (state.activeCategory === 'account') renderAccountUI();
+  } catch (err) {
+    state.isLoading = false;
+    state.errorMessage = `Could not load games.json (${err instanceof Error ? err.message : 'network error'}).`;
+    renderSnapshotBar();
+    renderShelves();
+    renderCatalog();
   }
+}
 
-  state.games = deduplicateGames([...localGames, ...playKovoGames]);
-  state.isLoading = false;
-  renderHero();
-  renderShelves();
-  renderCatalog();
+async function handleGoogleSignIn() {
+  els.authErrorMsg.classList.add('is-hidden');
+  els.googleSigninBtn.disabled = true;
+  try {
+    await signInWithGoogle();
+  } catch (error) {
+    const msg =
+      error instanceof Error && error.message.includes('popup-closed-by-user')
+        ? 'Sign-in was canceled before completion.'
+        : error instanceof Error
+        ? error.message
+        : 'Could not sign in right now.';
+    els.authErrorMsg.textContent = msg;
+    els.authErrorMsg.classList.remove('is-hidden');
+  } finally {
+    els.googleSigninBtn.disabled = false;
+  }
+}
+
+function teardownUserSubscriptions() {
+  if (state.unsubProfile) {
+    state.unsubProfile();
+    state.unsubProfile = null;
+  }
+  if (state.unsubProgress) {
+    state.unsubProgress();
+    state.unsubProgress = null;
+  }
+}
+
+function initAuthSync() {
+  subscribeAuth(async (user) => {
+    teardownUserSubscriptions();
+    state.user = user || null;
+    state.userProfile = null;
+
+    if (!user) {
+      loadStoredLists();
+      renderAccountUI();
+      renderShelves();
+      renderCatalog();
+      return;
+    }
+
+    const localFavorites = Array.from(state.favorites);
+    const localRecent = [...state.recentIds];
+    const localProgressSnapshot = new Map(state.progressMap);
+
+    try {
+      await ensureUserProfile(user, localFavorites, localRecent);
+    } catch {
+      // Structured error already logged by handleFirestoreError
+    }
+
+    state.unsubProfile = subscribeUserProfile(user.uid, (profileData) => {
+      if (!profileData) return;
+      state.userProfile = profileData;
+
+      const mergedFavs = new Set([...(profileData.favorites || []), ...state.favorites]);
+      state.favorites = mergedFavs;
+      try {
+        localStorage.setItem(FAVORITES_KEY, JSON.stringify(Array.from(mergedFavs)));
+      } catch {
+        // Ignore
+      }
+
+      if (Array.isArray(profileData.recentIds) && profileData.recentIds.length > 0) {
+        const mergedRecent = [...new Set([...state.recentIds, ...profileData.recentIds])].slice(0, 8);
+        state.recentIds = mergedRecent;
+      }
+
+      renderAccountUI();
+      updateTheaterFavoriteButton();
+      renderShelves();
+      renderCatalog();
+    });
+
+    state.unsubProgress = subscribeGameProgressList(user.uid, async (cloudItems) => {
+      const cloudMap = new Map();
+      for (const item of cloudItems) {
+        cloudMap.set(item.gameId, item);
+      }
+
+      // Upload any local-only guest progress entries once after sign-in
+      if (localProgressSnapshot.size > 0) {
+        for (const [gameId, localEntry] of localProgressSnapshot.entries()) {
+          if (!cloudMap.has(gameId)) {
+            const gameObj = state.games.find((g) => g.id === gameId) || {
+              id: gameId,
+              title: localEntry.gameTitle || gameId,
+            };
+            saveCloudGameProgress(user.uid, gameObj, localEntry, null).catch(() => {});
+          }
+        }
+        localProgressSnapshot.clear();
+      }
+
+      state.progressMap = cloudMap;
+      renderAccountUI();
+      renderShelves();
+      renderCatalog();
+    });
+  });
+}
+
+async function handleTheaterProgressSave(e) {
+  e.preventDefault();
+  if (!state.currentGameId) return;
+  const game = state.games.find((g) => g.id === state.currentGameId);
+  if (!game) return;
+
+  const existing = state.progressMap.get(game.id) || null;
+  const elapsedMinutes = state.sessionStartMs
+    ? Math.max(1, Math.round((Date.now() - state.sessionStartMs) / 60000))
+    : 1;
+
+  const payload = {
+    gameId: game.id,
+    gameTitle: game.title,
+    status: els.progressStatusInput.value || 'playing',
+    level: els.progressLevelInput.value.trim(),
+    bestScore: els.progressScoreInput.value.trim(),
+    checkpointNote: els.progressNoteInput.value.trim(),
+    playMinutes: (Number(existing?.playMinutes) || 0) + elapsedMinutes,
+    sessionsCount: (Number(existing?.sessionsCount) || 0) + 1,
+    localUpdatedAt: Date.now(),
+  };
+
+  els.progressSaveBtn.disabled = true;
+  els.progressFeedback.classList.add('is-hidden');
+  els.progressFeedback.classList.remove('is-error');
+
+  try {
+    if (state.user?.uid) {
+      await saveCloudGameProgress(state.user.uid, game, payload, existing);
+      els.progressFeedback.textContent = `Saved "${game.title}" to your cloud account.`;
+    } else {
+      state.progressMap.set(game.id, payload);
+      saveLocalProgressMap();
+      renderSnapshotBar();
+      renderShelves();
+      renderCatalog();
+      els.progressFeedback.textContent = `Saved "${game.title}" locally. Sign in anytime to sync to the cloud.`;
+    }
+    startSessionTimer();
+    els.progressFeedback.classList.remove('is-hidden');
+  } catch {
+    els.progressFeedback.textContent = 'Could not save progress right now. Please try again.';
+    els.progressFeedback.classList.add('is-error');
+    els.progressFeedback.classList.remove('is-hidden');
+  } finally {
+    els.progressSaveBtn.disabled = false;
+  }
+}
+
+async function handleProfileSave(e) {
+  e.preventDefault();
+  if (!state.user?.uid) return;
+  els.profileSaveBtn.disabled = true;
+  els.profileFeedback.classList.add('is-hidden');
+  els.profileFeedback.classList.remove('is-error');
+
+  try {
+    await updateUserProfileInfo(state.user.uid, {
+      displayName: els.profileNameInput.value,
+      studyGoal: els.profileGoalInput.value,
+    });
+    els.profileFeedback.textContent = 'Profile updated.';
+    els.profileFeedback.classList.remove('is-hidden');
+  } catch {
+    els.profileFeedback.textContent = 'Could not update profile.';
+    els.profileFeedback.classList.add('is-error');
+    els.profileFeedback.classList.remove('is-hidden');
+  } finally {
+    els.profileSaveBtn.disabled = false;
+  }
 }
 
 function handleGridInteraction(container) {
@@ -784,8 +1298,64 @@ function bindEvents() {
 
   els.filterTabs.forEach((tab) => {
     tab.addEventListener('click', () => {
+      if (state.currentGameId) closeTheater();
       setCategory(tab.dataset.category || 'all');
     });
+  });
+
+  els.progressFilterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      state.progressFilter = tab.dataset.progressFilter || 'all';
+      syncCategoryControls();
+      renderAccountProgressList();
+    });
+  });
+
+  els.snapshotTriggers.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.openAccount || 'all';
+      state.progressFilter = filter;
+      setCategory('account');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  els.accountActionBtn.addEventListener('click', () => {
+    if (state.currentGameId) closeTheater();
+    setCategory('account');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  els.progressSigninInlineBtn.addEventListener('click', handleGoogleSignIn);
+  els.googleSigninBtn.addEventListener('click', handleGoogleSignIn);
+
+  els.signoutBtn.addEventListener('click', () => {
+    signOutAccount().catch(() => {});
+  });
+
+  els.theaterProgressForm.addEventListener('submit', handleTheaterProgressSave);
+  els.accountProfileForm.addEventListener('submit', handleProfileSave);
+
+  els.accountProgressList.addEventListener('click', async (e) => {
+    const resumeBtn = e.target.closest('[data-resume-game-id]');
+    if (resumeBtn) {
+      launchGame(resumeBtn.dataset.resumeGameId);
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-delete-progress-id]');
+    if (delBtn) {
+      const gameId = delBtn.dataset.deleteProgressId;
+      if (state.user?.uid) {
+        await deleteCloudGameProgress(state.user.uid, gameId).catch(() => {});
+      } else {
+        state.progressMap.delete(gameId);
+        saveLocalProgressMap();
+        renderAccountUI();
+        renderShelves();
+        renderCatalog();
+      }
+    }
   });
 
   els.searchInput.addEventListener('input', (e) => {
@@ -811,6 +1381,8 @@ function bindEvents() {
   handleGridInteraction(els.popularGrid);
 
   els.randomBtn.addEventListener('click', launchRandomGame);
+  els.heroRandomBtn?.addEventListener('click', launchRandomGame);
+
   els.brandLink.addEventListener('click', (e) => {
     e.preventDefault();
     if (state.currentGameId) closeTheater();
@@ -850,6 +1422,9 @@ function bindEvents() {
     } catch {
       // Ignore
     }
+    if (state.user?.uid) {
+      syncUserLibraryLists(state.user.uid, Array.from(state.favorites), []).catch(() => {});
+    }
     renderShelves();
   });
 
@@ -870,6 +1445,11 @@ function bindEvents() {
     setCategory('all');
     els.searchInput.focus();
   });
+
+  els.creditsGamesBrowseBtn?.addEventListener('click', () => {
+    setCategory('all');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 }
 
 export function initApp() {
@@ -878,5 +1458,6 @@ export function initApp() {
   loadStoredLists();
   syncCategoryControls();
   bindEvents();
+  initAuthSync();
   initCatalog();
 }

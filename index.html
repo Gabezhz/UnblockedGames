@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PlayDeck — Unblocked Arcade</title>
+    <title>StudyExams — Practice Quizzes &amp; Study Breaks</title>
     <meta
       name="description"
-      content="A clean unblocked browser games portal built with HTML, CSS, JavaScript, and a JSON iframe catalog."
+      content="Practice modules, logic puzzles, and quick study breaks with cloud progress saving across sessions."
     />
-    <meta property="og:title" content="PlayDeck — Unblocked Arcade" />
+    <meta property="og:title" content="StudyExams — Practice Quizzes &amp; Study Breaks" />
     <meta
       property="og:description"
-      content="A clean unblocked browser games portal built with HTML, CSS, JavaScript, and a JSON iframe catalog."
+      content="Practice modules, logic puzzles, and quick study breaks with cloud progress saving across sessions."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -26,18 +26,20 @@
   <body>
     <header class="topbar">
       <div class="topbar-inner">
-        <a href="#top" id="brand-link" class="brand-wordmark">PlayDeck</a>
+        <a href="#top" id="brand-link" class="brand-wordmark">StudyExams</a>
 
         <nav class="topbar-nav" aria-label="Primary navigation">
           <button type="button" class="nav-link is-active" data-nav-category="all">All Games</button>
-          <button type="button" class="nav-link" data-nav-category="arcade">Arcade</button>
-          <button type="button" class="nav-link" data-nav-category="puzzle">Puzzle</button>
+          <button type="button" class="nav-link" data-nav-category="account">My Progress</button>
           <button type="button" class="nav-link" data-nav-category="favorites">Favorites</button>
           <button type="button" class="nav-link" data-nav-category="credits">Credits</button>
+          <button type="button" class="nav-link" data-nav-category="credits-games">Credits Games</button>
         </nav>
 
         <div class="topbar-actions">
-          <button type="button" id="random-game-btn" class="btn-primary">Random Game</button>
+          <button type="button" id="account-action-btn" class="btn-primary">
+            <span id="account-action-label">Sign In</span>
+          </button>
         </div>
       </div>
     </header>
@@ -106,22 +108,89 @@
 
         <div class="theater-footer-bar">
           <p id="theater-description" class="theater-description"></p>
-          <span class="theater-tip">If the screen stays blank, this host or network may block embedding</span>
+          <span class="theater-tip">Blank screen? Your network may block this host.</span>
         </div>
+
+        <!-- Per-Game Progress & Checkpoint Tracker -->
+        <form id="theater-progress-form" class="progress-dock" autocomplete="off">
+          <div class="progress-dock-head">
+            <div>
+              <h2 class="progress-dock-title">Save Game Progress</h2>
+              <p id="progress-sync-hint" class="progress-dock-sub">
+                Record your stage, high score, or save code. Sign in to sync across devices.
+              </p>
+            </div>
+            <div class="progress-dock-meta">
+              <span id="session-timer-readout" class="progress-timer tabular-nums">Session 00:00</span>
+              <button type="button" id="progress-signin-inline-btn" class="btn-ghost is-hidden">Sign In to Sync</button>
+            </div>
+          </div>
+
+          <div class="progress-dock-fields">
+            <label class="field-group">
+              <span class="field-label">Status</span>
+              <select id="progress-status-input" class="field-control">
+                <option value="playing">Playing</option>
+                <option value="completed">Completed</option>
+                <option value="paused">Paused</option>
+                <option value="wishlist">Want to Play</option>
+              </select>
+            </label>
+
+            <label class="field-group">
+              <span class="field-label">Level / Stage</span>
+              <input
+                type="text"
+                id="progress-level-input"
+                class="field-control"
+                maxlength="64"
+                placeholder="e.g. Level 14 or World 3"
+              />
+            </label>
+
+            <label class="field-group">
+              <span class="field-label">Best Score / Time</span>
+              <input
+                type="text"
+                id="progress-score-input"
+                class="field-control"
+                maxlength="48"
+                placeholder="e.g. 42,800 or 01:24"
+              />
+            </label>
+
+            <label class="field-group field-group-wide">
+              <span class="field-label">Checkpoint / Save Code</span>
+              <input
+                type="text"
+                id="progress-note-input"
+                class="field-control"
+                maxlength="500"
+                placeholder="Paste export code, unlocked car, or personal reminder..."
+              />
+            </label>
+
+            <div class="progress-dock-submit">
+              <button type="submit" id="progress-save-btn" class="btn-primary">Save Progress</button>
+            </div>
+          </div>
+          <p id="progress-feedback" class="progress-feedback is-hidden" aria-live="polite"></p>
+        </form>
       </section>
 
       <!-- Hero Spotlight (Visible when catalog has games and theater is closed) -->
-      <section id="hero-section" class="hero-section is-hidden" aria-label="Featured game spotlight">
+      <section id="hero-section" class="hero-section is-hidden" aria-label="Featured spotlight">
         <div class="hero-copy">
-          <p class="hero-kicker">Featured Game · Instant Browser Play</p>
-          <h1 id="hero-title" class="hero-title">Unblocked Arcade, Ready in One Click</h1>
+          <p class="hero-kicker">Featured Activity · Study Break</p>
+          <h1 id="hero-title" class="hero-title">Quick Study Break</h1>
           <p id="hero-description" class="hero-description">
-            Play fast-loading browser games stored directly in a clean JSON iframe catalog.
+            Jump straight into a quick interactive session between study blocks.
           </p>
           <div class="hero-actions">
             <button type="button" id="hero-play-btn" class="btn-primary btn-lg">Play Now</button>
-            <span id="hero-controls-hint" class="hero-controls-hint"></span>
+            <button type="button" id="hero-random-btn" class="btn-secondary btn-lg">Random Pick</button>
           </div>
+          <p id="hero-controls-hint" class="hero-controls-hint"></p>
         </div>
 
         <div class="hero-media">
@@ -136,6 +205,26 @@
         </div>
       </section>
 
+      <!-- Full-width Snapshot Bar below Hero -->
+      <section id="snapshot-bar" class="snapshot-bar is-hidden" aria-label="Library and progress summary">
+        <div class="snapshot-item">
+          <span class="snapshot-label">Verified Catalog</span>
+          <span id="stat-total-games" class="snapshot-value tabular-nums">0</span>
+        </div>
+        <button type="button" class="snapshot-item snapshot-item-btn" data-open-account="all">
+          <span class="snapshot-label">Saved Progress</span>
+          <span id="stat-saved-count" class="snapshot-value tabular-nums">0</span>
+        </button>
+        <button type="button" class="snapshot-item snapshot-item-btn" data-open-account="completed">
+          <span class="snapshot-label">Completed</span>
+          <span id="stat-completed-count" class="snapshot-value tabular-nums">0</span>
+        </button>
+        <button type="button" class="snapshot-item snapshot-item-btn" data-open-account="all">
+          <span class="snapshot-label">Account Sync</span>
+          <span id="stat-account-state" class="snapshot-value snapshot-value-text">Local Mode</span>
+        </button>
+      </section>
+
       <!-- Recently Played Section (Shown when user has played games) -->
       <section id="recent-section" class="shelf-section is-hidden" aria-label="Recently played games">
         <div class="section-head">
@@ -146,10 +235,10 @@
       </section>
 
       <!-- Popular Games Section (Shown on default library view) -->
-      <section id="popular-section" class="shelf-section is-hidden" aria-label="Popular games">
+      <section id="popular-section" class="shelf-section is-hidden" aria-label="Popular picks">
         <div class="section-head">
-          <h2 class="section-heading">Popular Games</h2>
-          <span class="section-sub">Top picks across featured studios</span>
+          <h2 class="section-heading">Popular Picks</h2>
+          <span class="section-sub">Most played right now</span>
         </div>
         <div id="popular-grid" class="games-grid"></div>
       </section>
@@ -173,7 +262,9 @@
             <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="horror">Horror</button>
             <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="skiing">Skiing</button>
             <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="favorites">Favorites</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="account">My Progress</button>
             <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="credits">Credits</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="credits-games">Credits Games</button>
           </div>
 
           <div class="toolbar-controls">
@@ -186,31 +277,126 @@
                 type="search"
                 id="search-input"
                 class="search-input"
-                placeholder="Search games by title, category, or studio..."
+                placeholder="Search by title or category..."
                 aria-label="Search games"
               />
             </div>
-            <select id="sort-select" class="sort-select" aria-label="Sort games">
-              <option value="default">Default order</option>
-              <option value="az">Name A–Z</option>
-              <option value="za">Name Z–A</option>
-            </select>
+
+            <div class="toolbar-right-group">
+              <select id="sort-select" class="sort-select" aria-label="Sort games">
+                <option value="default">Default order</option>
+                <option value="az">Name A–Z</option>
+                <option value="za">Name Z–A</option>
+              </select>
+              <button type="button" id="random-game-btn" class="btn-secondary">Random Pick</button>
+            </div>
           </div>
         </div>
 
         <div id="catalog-status" class="catalog-status" aria-live="polite"></div>
 
         <div id="games-grid" class="games-grid">
-          <!-- Game cards populated from games.json and PlayKovo feed -->
+          <!-- Game cards populated from games.json -->
         </div>
 
         <div id="load-more-wrap" class="load-more-wrap is-hidden">
-          <button type="button" id="load-more-btn" class="btn-secondary btn-lg">Show More Games</button>
+          <button type="button" id="load-more-btn" class="btn-secondary btn-lg">Load More</button>
         </div>
+
+        <!-- Account & Cloud Progress Hub -->
+        <section id="account-section" class="account-section is-hidden" aria-label="Account and saved game progress">
+          <div class="account-hero-card">
+            <div class="account-hero-copy">
+              <p class="hero-kicker">Player Account · Cloud Save</p>
+              <h1 id="account-heading" class="account-title">Save your progress in every game</h1>
+              <p id="account-subtitle" class="account-subtitle">
+                Sign in with Google to keep your levels, high scores, favorites, and checkpoint codes synced across devices.
+              </p>
+
+              <!-- Signed-out View -->
+              <div id="account-signed-out-box" class="account-auth-box">
+                <button type="button" id="google-signin-btn" class="btn-primary btn-lg">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z" />
+                  </svg>
+                  <span>Continue with Google</span>
+                </button>
+                <p id="auth-error-msg" class="auth-error-msg is-hidden" role="alert"></p>
+              </div>
+
+              <!-- Signed-in Profile Editor -->
+              <form id="account-profile-form" class="account-profile-form is-hidden" autocomplete="off">
+                <div class="profile-identity-row">
+                  <div id="profile-avatar-circle" class="profile-avatar-circle" aria-hidden="true">S</div>
+                  <div class="profile-identity-meta">
+                    <p id="profile-email-text" class="profile-email-text"></p>
+                    <p id="profile-stats-text" class="profile-stats-text tabular-nums"></p>
+                  </div>
+                  <button type="button" id="signout-btn" class="btn-ghost">Sign Out</button>
+                </div>
+
+                <div class="profile-edit-grid">
+                  <label class="field-group">
+                    <span class="field-label">Player Handle</span>
+                    <input
+                      type="text"
+                      id="profile-name-input"
+                      class="field-control"
+                      maxlength="48"
+                      required
+                      placeholder="Your handle"
+                    />
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Study Break Goal</span>
+                    <input
+                      type="text"
+                      id="profile-goal-input"
+                      class="field-control"
+                      maxlength="80"
+                      placeholder="e.g. Beat Level 20 after flashcards"
+                    />
+                  </label>
+                  <div class="profile-save-wrap">
+                    <button type="submit" id="profile-save-btn" class="btn-secondary">Update Profile</button>
+                  </div>
+                </div>
+                <p id="profile-feedback" class="progress-feedback is-hidden" aria-live="polite"></p>
+              </form>
+            </div>
+
+            <div class="account-hero-visual">
+              <img
+                src="/src/assets/images/study_progress_banner_1796078896618.jpg"
+                alt="Study desk illuminated by a warm lamp"
+                referrerpolicy="no-referrer"
+              />
+            </div>
+          </div>
+
+          <div class="progress-library-panel">
+            <div class="section-head">
+              <div>
+                <h2 class="section-heading">Your Saved Game Progress</h2>
+                <p class="section-sub">Click Resume on any entry to jump straight back in.</p>
+              </div>
+
+              <div class="progress-status-tabs" role="tablist" aria-label="Filter saved progress by status">
+                <button type="button" class="filter-tab is-active" data-progress-filter="all">All</button>
+                <button type="button" class="filter-tab" data-progress-filter="playing">Playing</button>
+                <button type="button" class="filter-tab" data-progress-filter="completed">Completed</button>
+                <button type="button" class="filter-tab" data-progress-filter="paused">Paused</button>
+                <button type="button" class="filter-tab" data-progress-filter="wishlist">Want to Play</button>
+              </div>
+            </div>
+
+            <div id="account-progress-list" class="progress-list-grid"></div>
+          </div>
+        </section>
 
         <section id="credits-section" class="credits-section is-hidden" aria-label="Credits">
           <div class="credits-showcase">
-            <p class="credits-kicker">PlayDeck Credits &amp; Special Dedication</p>
+            <p class="credits-kicker">StudyExams Credits</p>
             <h1 class="credits-hero-text">
               <span class="credits-statement">Gabriel Liker Ikke Skole!</span>
               <span class="credits-love-line">M + V = <span class="credits-heart" aria-label="heart">❤</span></span>
@@ -220,50 +406,44 @@
               <button type="button" id="credits-search-btn" class="btn-secondary btn-lg">Search Library</button>
             </div>
           </div>
+        </section>
 
+        <section id="credits-games-section" class="credits-section is-hidden" aria-label="Credits Games">
           <div class="credits-providers">
-            <h2 class="credits-providers-heading">Game Providers &amp; Original Sources</h2>
-            <p class="credits-providers-sub">
-              All embedded browser games remain the work of their respective studios and embed directories.
-            </p>
+            <div class="section-head">
+              <div>
+                <h2 class="credits-providers-heading">Game Credits &amp; Original Sources</h2>
+                <p class="credits-providers-sub">
+                  All game rights and credits belong to their respective studios and official embed hosts.
+                </p>
+              </div>
+              <button type="button" id="credits-games-browse-btn" class="btn-secondary">Back to Games</button>
+            </div>
+
             <div class="credits-links-grid">
-              <a class="credits-source-link" href="https://playbolt.app/embed/" target="_blank" rel="noopener noreferrer">
-                <span class="credits-source-name">PlayBolt</span>
-                <span class="credits-source-desc">Arcade, racing, puzzle, word, and board embeds</span>
-              </a>
-              <a class="credits-source-link" href="https://catalog.playkovo.com/" target="_blank" rel="noopener noreferrer">
-                <span class="credits-source-name">PlayKovo</span>
-                <span class="credits-source-desc">Live JSON catalog feed</span>
-              </a>
-              <a class="credits-source-link" href="https://mentogames.com/for-websites" target="_blank" rel="noopener noreferrer">
-                <span class="credits-source-name">Mentogames</span>
-                <span class="credits-source-desc">HTML5 action, sports, and arcade games</span>
-              </a>
-              <a class="credits-source-link" href="https://www.uploadarcade.com/embeddable-games" target="_blank" rel="noopener noreferrer">
-                <span class="credits-source-name">Upload Arcade</span>
-                <span class="credits-source-desc">Original indie micro-arcade embeds</span>
-              </a>
-              <a class="credits-source-link" href="https://tibogames.com/" target="_blank" rel="noopener noreferrer">
-                <span class="credits-source-name">Tibo Games</span>
-                <span class="credits-source-desc">Classic card, puzzle, and board collections</span>
-              </a>
-              <a class="credits-source-link" href="https://gamezipper.com/" target="_blank" rel="noopener noreferrer">
-                <span class="credits-source-name">GameZipper</span>
-                <span class="credits-source-desc">Browser arcade, casual, and brain teasers</span>
+              <a class="credits-source-link" href="https://www.crazygames.com/" target="_blank" rel="noopener noreferrer">
+                <span class="credits-source-name">CrazyGames</span>
+                <span class="credits-source-desc">Official web embeds across action, racing, sports, puzzle &amp; strategy</span>
               </a>
               <a class="credits-source-link" href="https://www.gamepix.com/" target="_blank" rel="noopener noreferrer">
                 <span class="credits-source-name">GamePix</span>
-                <span class="credits-source-desc">Stickman Hook Swing edition</span>
+                <span class="credits-source-desc">Official HTML5 studio catalog &amp; publisher embeds</span>
               </a>
               <a class="credits-source-link" href="https://www.bubbleshooter.net/" target="_blank" rel="noopener noreferrer">
-                <span class="credits-source-name">BubbleShooter</span>
-                <span class="credits-source-desc">Stickman Hook web embed</span>
+                <span class="credits-source-name">MadBox · BubbleShooter</span>
+                <span class="credits-source-desc">Stickman Hook official web embed</span>
               </a>
               <a class="credits-source-link" href="https://nisu.io/" target="_blank" rel="noopener noreferrer">
                 <span class="credits-source-name">Nisu</span>
-                <span class="credits-source-desc">Cork7 browser embed</span>
+                <span class="credits-source-desc">Cork7 browser physics puzzle embed</span>
               </a>
             </div>
+          </div>
+
+          <div class="credits-providers">
+            <h2 class="credits-providers-heading">Full Game Credit List</h2>
+            <p class="credits-providers-sub">Every title in the library mapped to its source studio or host.</p>
+            <div id="credits-games-list" class="credits-directory-grid"></div>
           </div>
         </section>
       </section>
@@ -271,7 +451,7 @@
 
     <footer class="site-footer">
       <div class="footer-inner">
-        <p class="footer-copy">PlayDeck · <span id="footer-game-count" class="tabular-nums">0</span> Games · Embeds from Upload Arcade, PlayBolt, Mentogames, Tibo Games, PlayKovo, GameZipper, GamePix, BubbleShooter &amp; Nisu</p>
+        <p class="footer-copy">StudyExams · <span id="footer-game-count" class="tabular-nums">0</span> Activities</p>
         <div class="footer-actions">
           <button type="button" id="clear-data-btn" class="footer-action-btn">Clear Saved Favorites</button>
         </div>

@@ -1,0 +1,141 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private StudyExams user profile storing display handle, study break goal, and synced library lists.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "User-chosen display handle shown inside their profile."
+        },
+        "studyGoal": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional personal study break target or motto."
+        },
+        "favorites": {
+          "type": "array",
+          "description": "Bounded list of saved favorite game IDs (max 200)."
+        },
+        "recentIds": {
+          "type": "array",
+          "description": "Bounded list of recently launched game IDs (max 12)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "studyGoal",
+        "favorites",
+        "recentIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameProgress": {
+      "title": "GameProgress",
+      "description": "Per-game cloud save record storing stage/level, best score, checkpoint notes, and playtime for a single user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID matching parent user document."
+        },
+        "gameId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Game identifier matching the document ID and catalog ID."
+        },
+        "gameTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Human-readable title of the game."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["playing", "completed", "paused", "wishlist"],
+          "description": "Current player progression status."
+        },
+        "level": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Current level, wave, world, or stage reached."
+        },
+        "bestScore": {
+          "type": "string",
+          "maxLength": 48,
+          "description": "Personal high score or best lap/time."
+        },
+        "checkpointNote": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Saved checkpoint code, build note, or reminder."
+        },
+        "playMinutes": {
+          "type": "number",
+          "description": "Accumulated minutes played across saved sessions."
+        },
+        "sessionsCount": {
+          "type": "number",
+          "description": "Number of recorded play/save sessions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "gameId",
+        "gameTitle",
+        "status",
+        "level",
+        "bestScore",
+        "checkpointNote",
+        "playMinutes",
+        "sessionsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private account profile and synced favorites/recent lists owned strictly by userId."
+    },
+    "/users/{userId}/gameProgress/{gameId}": {
+      "schema": { "$ref": "#/entities/GameProgress" },
+      "description": "User's saved progress, high score, and checkpoint notes per game."
+    }
+  }
+}
