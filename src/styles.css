@@ -127,11 +127,12 @@ select {
 .topbar-inner {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 14px 24px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .brand-wordmark {
@@ -148,7 +149,7 @@ select {
 .topbar-nav {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
 }
 
 .nav-link {
@@ -179,7 +180,15 @@ select {
 .topbar-actions {
   display: flex;
   align-items: center;
-  flex-shrink: 0;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topbar-utility-btn {
+  padding: 7px 12px;
+  min-height: 38px;
+  font-size: 13px;
 }
 
 /* Shared Buttons */
@@ -1858,6 +1867,12 @@ select {
 }
 
 /* Responsive Breakpoints */
+@media (max-width: 1180px) {
+  .topbar-nav {
+    display: none;
+  }
+}
+
 @media (max-width: 1080px) {
   .games-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1909,19 +1924,32 @@ select {
     grid-template-columns: 1fr;
   }
 
-  .profile-edit-grid {
-    grid-template-columns: 1fr;
+  .cloak-presets-grid,
+  .theme-swatches-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .topbar-nav {
-    display: none;
+  .profile-edit-grid {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 560px) {
   .topbar-inner {
     padding: 12px 16px;
-    gap: 16px;
+    gap: 10px;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 6px;
+  }
+
+  .topbar-utility-btn {
+    padding: 6px 10px;
+    min-height: 36px;
+    font-size: 12px;
   }
 
   .page-container {
@@ -1932,7 +1960,9 @@ select {
   .progress-list-grid,
   .credits-links-grid,
   .credits-directory-grid,
-  .progress-dock-fields {
+  .progress-dock-fields,
+  .cloak-presets-grid,
+  .theme-swatches-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1955,7 +1985,7 @@ select {
   .btn-primary,
   .btn-secondary,
   .btn-ghost {
-    min-height: 44px;
+    min-height: 40px;
   }
 }
 

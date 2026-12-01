@@ -18,6 +18,7 @@ import {
   syncUserLibraryLists,
   updateUserProfileInfo,
 } from './firebase.js';
+import { EMBEDDED_GAMES } from './gamesData.js';
 
 const FAVORITES_KEY = 'playdeck_favorites_v1';
 const RECENT_KEY = 'playdeck_recent_v1';
@@ -63,32 +64,32 @@ const CLOAK_PRESETS = {
   docs: {
     name: 'Google Docs',
     title: 'Untitled document - Google Docs',
-    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="%232196F3" d="M37 45H11c-2.2 0-4-1.8-4-4V7c0-2.2 1.8-4 4-4h18l12 12v26c0 2.2-1.8 4-4 4z"/><path fill="%23E1F5FE" d="M30 15V3l12 12z"/><path fill="%23FFF" d="M15 23h18v2H15zm0 6h18v2H15zm0 6h12v2H15z"/></svg>',
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%232196F3' d='M37 45H11c-2.2 0-4-1.8-4-4V7c0-2.2 1.8-4 4-4h18l12 12v26c0 2.2-1.8 4-4 4z'/%3E%3Cpath fill='%23E1F5FE' d='M30 15V3l12 12z'/%3E%3Cpath fill='%23FFF' d='M15 23h18v2H15zm0 6h18v2H15zm0 6h12v2H15z'/%3E%3C/svg%3E",
   },
   classroom: {
     name: 'Google Classroom',
     title: 'Classes - Google Classroom',
-    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="%2343A047" d="M42 39c0 1.7-1.3 3-3 3H9c-1.7 0-3-1.3-3-3V9c0-1.7 1.3-3 3-3h30c1.7 0 3 1.3 3 3v30z"/><path fill="%23FFF" d="M24 16c2.8 0 5 2.2 5 5s-2.2 5-5 5-5-2.2-5-5 2.2-5 5-5zm-9 16c0-3 6-4.5 9-4.5s9 1.5 9 4.5v2H15v-2z"/></svg>',
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%2343A047' d='M42 39c0 1.7-1.3 3-3 3H9c-1.7 0-3-1.3-3-3V9c0-1.7 1.3-3 3-3h30c1.7 0 3 1.3 3 3v30z'/%3E%3Cpath fill='%23FFF' d='M24 16c2.8 0 5 2.2 5 5s-2.2 5-5 5-5-2.2-5-5 2.2-5 5-5zm-9 16c0-3 6-4.5 9-4.5s9 1.5 9 4.5v2H15v-2z'/%3E%3C/svg%3E",
   },
   canvas: {
     name: 'Canvas LMS',
     title: 'Dashboard - Canvas',
-    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="%23E03A3E"/><circle cx="24" cy="24" r="8" fill="%23FFF"/></svg>',
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='20' fill='%23E03A3E'/%3E%3Ccircle cx='24' cy='24' r='8' fill='%23FFF'/%3E%3C/svg%3E",
   },
   desmos: {
     name: 'Desmos Calculator',
     title: 'Desmos | Graphing Calculator',
-    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="8" fill="%232E7D32"/><path d="M14 24c4-10 8-10 12 0s8 10 12 0" stroke="%23FFF" stroke-width="4" fill="none"/></svg>',
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='8' fill='%232E7D32'/%3E%3Cpath d='M14 24c4-10 8-10 12 0s8 10 12 0' stroke='%23FFF' stroke-width='4' fill='none'/%3E%3C/svg%3E",
   },
   drive: {
     name: 'Google Drive',
     title: 'My Drive - Google Drive',
-    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="%23FFC107" d="M17 6h14l11 19H28z"/><path fill="%232196F3" d="M6 38l7-12 15-26L21 6z"/><path fill="%234CAF50" d="M28 25l7 13H13l-7-13z"/></svg>',
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath fill='%23FFC107' d='M17 6h14l11 19H28z'/%3E%3Cpath fill='%232196F3' d='M6 38l7-12 15-26L21 6z'/%3E%3Cpath fill='%234CAF50' d='M28 25l7 13H13l-7-13z'/%3E%3C/svg%3E",
   },
   default: {
     name: 'StudyExams',
     title: 'StudyExams — Practice Quizzes & Study Breaks',
-    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23f59e0b"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 15.5l-7-3.82V18l7 3.82 7-3.82v-3.32l-7 3.82z"/></svg>',
+    icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f59e0b'%3E%3Cpath d='M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 15.5l-7-3.82V18l7 3.82 7-3.82v-3.32l-7 3.82z'/%3E%3C/svg%3E",
   },
 };
 
@@ -129,136 +130,150 @@ const state = {
   sessionTimerId: null,
 };
 
-const els = {
-  navLinks: document.querySelectorAll('[data-nav-category]'),
-  filterTabs: document.querySelectorAll('[data-category]'),
-  progressFilterTabs: document.querySelectorAll('[data-progress-filter]'),
-  authModalOpenBtn: document.getElementById('auth-modal-open-btn'),
-  authBtnLabel: document.getElementById('auth-btn-label'),
-  authModal: document.getElementById('auth-modal'),
-  authModalCloseBtn: document.getElementById('auth-modal-close-btn'),
-  modalGoogleSigninBtn: document.getElementById('modal-google-signin-btn'),
-  modalAuthError: document.getElementById('modal-auth-error'),
-  accountModal: document.getElementById('account-modal'),
-  openProgressBtn: document.getElementById('open-progress-btn'),
-  accountModalCloseBtn: document.getElementById('account-modal-close-btn'),
-  socialModal: document.getElementById('social-modal'),
-  openSocialBtn: document.getElementById('open-social-btn'),
-  socialModalCloseBtn: document.getElementById('social-modal-close-btn'),
-  settingsModal: document.getElementById('settings-modal'),
-  openSettingsModalBtn: document.getElementById('open-settings-modal-btn'),
-  openSettingsFooterBtn: document.getElementById('open-settings-footer-btn'),
-  settingsModalCloseBtn: document.getElementById('settings-modal-close-btn'),
-  settingsForm: document.getElementById('settings-form'),
-  settingsTitleInput: document.getElementById('settings-title-input'),
-  settingsIconInput: document.getElementById('settings-icon-input'),
-  cloakPresetsContainer: document.getElementById('cloak-presets-container'),
-  themeSwatchesGrid: document.getElementById('theme-swatches-grid'),
-  settingsPanicKeyDisplay: document.getElementById('settings-panic-key-display'),
-  recordPanicKeyBtn: document.getElementById('record-panic-key-btn'),
-  recordKeyStatus: document.getElementById('record-key-status'),
-  settingsPanicUrlInput: document.getElementById('settings-panic-url-input'),
-  savePanicUrlBtn: document.getElementById('save-panic-url-btn'),
-  testPanicBtn: document.getElementById('test-panic-btn'),
-  quickPanicBtn: document.getElementById('quick-panic-btn'),
-  topbarPanicKey: document.getElementById('topbar-panic-key'),
-  theaterPanicKey: document.getElementById('theater-panic-key'),
-  creditsModal: document.getElementById('credits-modal'),
-  openCreditsBtn: document.getElementById('open-credits-btn'),
-  openCreditsFooterBtn: document.getElementById('open-credits-footer-btn'),
-  creditsModalCloseBtn: document.getElementById('credits-modal-close-btn'),
-  creditsCatalogCount: document.getElementById('credits-catalog-count'),
-  modalCreditsGamesList: document.getElementById('modal-credits-games-list'),
-  randomBtn: document.getElementById('random-game-btn'),
-  heroRandomBtn: document.getElementById('hero-random-btn'),
-  brandLink: document.getElementById('brand-link'),
-  heroSection: document.getElementById('hero-section'),
-  heroTitle: document.getElementById('hero-title'),
-  heroDescription: document.getElementById('hero-description'),
-  heroPlayBtn: document.getElementById('hero-play-btn'),
-  heroControlsHint: document.getElementById('hero-controls-hint'),
-  heroMediaTrigger: document.getElementById('hero-media-trigger'),
-  heroImage: document.getElementById('hero-image'),
-  snapshotBar: document.getElementById('snapshot-bar'),
-  statTotalGames: document.getElementById('stat-total-games'),
-  statSavedCount: document.getElementById('stat-saved-count'),
-  statCompletedCount: document.getElementById('stat-completed-count'),
-  statFriendsCount: document.getElementById('stat-friends-count'),
-  snapshotTriggers: document.querySelectorAll('[data-open-account]'),
-  snapshotSocialTriggers: document.querySelectorAll('[data-open-social]'),
-  theaterSection: document.getElementById('theater-section'),
-  theaterTitle: document.getElementById('theater-title'),
-  theaterSubtitle: document.getElementById('theater-subtitle'),
-  theaterDescription: document.getElementById('theater-description'),
-  iframeStage: document.getElementById('iframe-stage'),
-  iframeMount: document.getElementById('iframe-mount'),
-  stageLoading: document.getElementById('stage-loading'),
-  stageLoadingTitle: document.getElementById('stage-loading-title'),
-  stageError: document.getElementById('stage-error'),
-  stageErrorMsg: document.getElementById('stage-error-msg'),
-  stageRetryBtn: document.getElementById('stage-retry-btn'),
-  stageBackBtn: document.getElementById('stage-back-btn'),
-  backToLibraryBtn: document.getElementById('back-to-library-btn'),
-  favoriteTheaterBtn: document.getElementById('favorite-theater-btn'),
-  favoriteTheaterLabel: document.getElementById('favorite-theater-label'),
-  reloadGameBtn: document.getElementById('reload-game-btn'),
-  fullscreenBtn: document.getElementById('fullscreen-btn'),
-  theaterProgressForm: document.getElementById('theater-progress-form'),
-  progressSyncHint: document.getElementById('progress-sync-hint'),
-  sessionTimerReadout: document.getElementById('session-timer-readout'),
-  progressSigninInlineBtn: document.getElementById('progress-signin-inline-btn'),
-  progressStatusInput: document.getElementById('progress-status-input'),
-  progressLevelInput: document.getElementById('progress-level-input'),
-  progressScoreInput: document.getElementById('progress-score-input'),
-  progressNoteInput: document.getElementById('progress-note-input'),
-  progressSaveBtn: document.getElementById('progress-save-btn'),
-  progressFeedback: document.getElementById('progress-feedback'),
-  recentSection: document.getElementById('recent-section'),
-  recentGrid: document.getElementById('recent-grid'),
-  clearRecentBtn: document.getElementById('clear-recent-btn'),
-  popularSection: document.getElementById('popular-section'),
-  popularGrid: document.getElementById('popular-grid'),
-  searchInput: document.getElementById('search-input'),
-  sortSelect: document.getElementById('sort-select'),
-  catalogStatus: document.getElementById('catalog-status'),
-  gamesGrid: document.getElementById('games-grid'),
-  loadMoreWrap: document.getElementById('load-more-wrap'),
-  loadMoreBtn: document.getElementById('load-more-btn'),
-  toolbarControls: document.querySelector('.toolbar-controls'),
-  accountHeading: document.getElementById('account-heading'),
-  accountSubtitle: document.getElementById('account-subtitle'),
-  accountSignedOutBox: document.getElementById('account-signed-out-box'),
-  accountSigninModalBtn: document.getElementById('account-signin-modal-btn'),
-  accountProfileForm: document.getElementById('account-profile-form'),
-  profileAvatarCircle: document.getElementById('profile-avatar-circle'),
-  profileEmailText: document.getElementById('profile-email-text'),
-  profileStatsText: document.getElementById('profile-stats-text'),
-  signoutBtn: document.getElementById('signout-btn'),
-  profileNameInput: document.getElementById('profile-name-input'),
-  profileGoalInput: document.getElementById('profile-goal-input'),
-  profileSaveBtn: document.getElementById('profile-save-btn'),
-  profileFeedback: document.getElementById('profile-feedback'),
-  accountProgressList: document.getElementById('account-progress-list'),
-  openAddFriendBtn: document.getElementById('open-add-friend-btn'),
-  addFriendFormWrap: document.getElementById('add-friend-form-wrap'),
-  addFriendForm: document.getElementById('add-friend-form'),
-  friendUidInput: document.getElementById('friend-uid-input'),
-  friendNameInput: document.getElementById('friend-name-input'),
-  friendAddFeedback: document.getElementById('friend-add-feedback'),
-  friendsListContainer: document.getElementById('friends-list-container'),
-  activeChatTitle: document.getElementById('active-chat-title'),
-  newGroupBtn: document.getElementById('new-group-btn'),
-  chatRoomsSidebar: document.getElementById('chat-rooms-sidebar'),
-  chatMessagesScroll: document.getElementById('chat-messages-scroll'),
-  chatMessageForm: document.getElementById('chat-message-form'),
-  chatInputText: document.getElementById('chat-input-text'),
-  friendProgressModal: document.getElementById('friend-progress-modal'),
-  friendModalTitle: document.getElementById('friend-modal-title'),
-  closeFriendModalBtn: document.getElementById('close-friend-modal-btn'),
-  friendModalContent: document.getElementById('friend-modal-content'),
-  clearDataBtn: document.getElementById('clear-data-btn'),
-  footerGameCount: document.getElementById('footer-game-count'),
-};
+function queryEls() {
+  return {
+    navLinks: document.querySelectorAll('[data-nav-category]'),
+    filterTabs: document.querySelectorAll('[data-category]'),
+    progressFilterTabs: document.querySelectorAll('[data-progress-filter]'),
+    authModalOpenBtn: document.getElementById('auth-modal-open-btn'),
+    authBtnLabel: document.getElementById('auth-btn-label'),
+    authModal: document.getElementById('auth-modal'),
+    authModalCloseBtn: document.getElementById('auth-modal-close-btn'),
+    modalGoogleSigninBtn: document.getElementById('modal-google-signin-btn'),
+    modalAuthError: document.getElementById('modal-auth-error'),
+    accountModal: document.getElementById('account-modal'),
+    openProgressBtn: document.getElementById('open-progress-btn'),
+    accountModalCloseBtn: document.getElementById('account-modal-close-btn'),
+    socialModal: document.getElementById('social-modal'),
+    openSocialBtn: document.getElementById('open-social-btn'),
+    socialModalCloseBtn: document.getElementById('social-modal-close-btn'),
+    settingsModal: document.getElementById('settings-modal'),
+    openSettingsModalBtn: document.getElementById('open-settings-modal-btn'),
+    openSettingsFooterBtn: document.getElementById('open-settings-footer-btn'),
+    settingsModalCloseBtn: document.getElementById('settings-modal-close-btn'),
+    settingsForm: document.getElementById('settings-form'),
+    settingsTitleInput: document.getElementById('settings-title-input'),
+    settingsIconInput: document.getElementById('settings-icon-input'),
+    settingsCloakFeedback: document.getElementById('settings-cloak-feedback'),
+    cloakPresetsContainer: document.getElementById('cloak-presets-container'),
+    themeSwatchesGrid: document.getElementById('theme-swatches-grid'),
+    settingsPanicKeyDisplay: document.getElementById('settings-panic-key-display'),
+    recordPanicKeyBtn: document.getElementById('record-panic-key-btn'),
+    recordKeyStatus: document.getElementById('record-key-status'),
+    settingsPanicUrlInput: document.getElementById('settings-panic-url-input'),
+    savePanicUrlBtn: document.getElementById('save-panic-url-btn'),
+    panicUrlFeedback: document.getElementById('panic-url-feedback'),
+    testPanicBtn: document.getElementById('test-panic-btn'),
+    quickPanicBtn: document.getElementById('quick-panic-btn'),
+    topbarPanicKey: document.getElementById('topbar-panic-key'),
+    theaterPanicKey: document.getElementById('theater-panic-key'),
+    creditsModal: document.getElementById('credits-modal'),
+    openCreditsBtn: document.getElementById('open-credits-btn'),
+    openCreditsFooterBtn: document.getElementById('open-credits-footer-btn'),
+    creditsModalCloseBtn: document.getElementById('credits-modal-close-btn'),
+    creditsCatalogCount: document.getElementById('credits-catalog-count'),
+    modalCreditsGamesList: document.getElementById('modal-credits-games-list'),
+    randomBtn: document.getElementById('random-game-btn'),
+    heroRandomBtn: document.getElementById('hero-random-btn'),
+    brandLink: document.getElementById('brand-link'),
+    heroSection: document.getElementById('hero-section'),
+    heroTitle: document.getElementById('hero-title'),
+    heroDescription: document.getElementById('hero-description'),
+    heroPlayBtn: document.getElementById('hero-play-btn'),
+    heroControlsHint: document.getElementById('hero-controls-hint'),
+    heroMediaTrigger: document.getElementById('hero-media-trigger'),
+    heroImage: document.getElementById('hero-image'),
+    snapshotBar: document.getElementById('snapshot-bar'),
+    statTotalGames: document.getElementById('stat-total-games'),
+    statSavedCount: document.getElementById('stat-saved-count'),
+    statCompletedCount: document.getElementById('stat-completed-count'),
+    statFriendsCount: document.getElementById('stat-friends-count'),
+    snapshotTriggers: document.querySelectorAll('[data-open-account]'),
+    snapshotSocialTriggers: document.querySelectorAll('[data-open-social]'),
+    theaterSection: document.getElementById('theater-section'),
+    theaterTitle: document.getElementById('theater-title'),
+    theaterSubtitle: document.getElementById('theater-subtitle'),
+    theaterDescription: document.getElementById('theater-description'),
+    iframeStage: document.getElementById('iframe-stage'),
+    iframeMount: document.getElementById('iframe-mount'),
+    stageLoading: document.getElementById('stage-loading'),
+    stageLoadingTitle: document.getElementById('stage-loading-title'),
+    stageError: document.getElementById('stage-error'),
+    stageErrorMsg: document.getElementById('stage-error-msg'),
+    stageRetryBtn: document.getElementById('stage-retry-btn'),
+    stageBackBtn: document.getElementById('stage-back-btn'),
+    backToLibraryBtn: document.getElementById('back-to-library-btn'),
+    favoriteTheaterBtn: document.getElementById('favorite-theater-btn'),
+    favoriteTheaterLabel: document.getElementById('favorite-theater-label'),
+    reloadGameBtn: document.getElementById('reload-game-btn'),
+    fullscreenBtn: document.getElementById('fullscreen-btn'),
+    theaterProgressForm: document.getElementById('theater-progress-form'),
+    progressSyncHint: document.getElementById('progress-sync-hint'),
+    sessionTimerReadout: document.getElementById('session-timer-readout'),
+    progressSigninInlineBtn: document.getElementById('progress-signin-inline-btn'),
+    progressStatusInput: document.getElementById('progress-status-input'),
+    progressLevelInput: document.getElementById('progress-level-input'),
+    progressScoreInput: document.getElementById('progress-score-input'),
+    progressNoteInput: document.getElementById('progress-note-input'),
+    progressSaveBtn: document.getElementById('progress-save-btn'),
+    progressFeedback: document.getElementById('progress-feedback'),
+    recentSection: document.getElementById('recent-section'),
+    recentGrid: document.getElementById('recent-grid'),
+    clearRecentBtn: document.getElementById('clear-recent-btn'),
+    popularSection: document.getElementById('popular-section'),
+    popularGrid: document.getElementById('popular-grid'),
+    searchInput: document.getElementById('search-input'),
+    sortSelect: document.getElementById('sort-select'),
+    catalogStatus: document.getElementById('catalog-status'),
+    gamesGrid: document.getElementById('games-grid'),
+    loadMoreWrap: document.getElementById('load-more-wrap'),
+    loadMoreBtn: document.getElementById('load-more-btn'),
+    toolbarControls: document.querySelector('.toolbar-controls'),
+    accountHeading: document.getElementById('account-heading'),
+    accountSubtitle: document.getElementById('account-subtitle'),
+    accountSignedOutBox: document.getElementById('account-signed-out-box'),
+    accountSigninModalBtn: document.getElementById('account-signin-modal-btn'),
+    accountProfileForm: document.getElementById('account-profile-form'),
+    profileAvatarCircle: document.getElementById('profile-avatar-circle'),
+    profileEmailText: document.getElementById('profile-email-text'),
+    profileStatsText: document.getElementById('profile-stats-text'),
+    signoutBtn: document.getElementById('signout-btn'),
+    profileNameInput: document.getElementById('profile-name-input'),
+    profileGoalInput: document.getElementById('profile-goal-input'),
+    profileSaveBtn: document.getElementById('profile-save-btn'),
+    profileFeedback: document.getElementById('profile-feedback'),
+    accountProgressList: document.getElementById('account-progress-list'),
+    openAddFriendBtn: document.getElementById('open-add-friend-btn'),
+    addFriendFormWrap: document.getElementById('add-friend-form-wrap'),
+    addFriendForm: document.getElementById('add-friend-form'),
+    friendUidInput: document.getElementById('friend-uid-input'),
+    friendNameInput: document.getElementById('friend-name-input'),
+    friendAddFeedback: document.getElementById('friend-add-feedback'),
+    friendsListContainer: document.getElementById('friends-list-container'),
+    activeChatTitle: document.getElementById('active-chat-title'),
+    newGroupBtn: document.getElementById('new-group-btn'),
+    newGroupFormWrap: document.getElementById('new-group-form-wrap'),
+    newGroupForm: document.getElementById('new-group-form'),
+    groupNameInput: document.getElementById('group-name-input'),
+    groupCreateFeedback: document.getElementById('group-create-feedback'),
+    chatRoomsSidebar: document.getElementById('chat-rooms-sidebar'),
+    chatMessagesScroll: document.getElementById('chat-messages-scroll'),
+    chatMessageForm: document.getElementById('chat-message-form'),
+    chatInputText: document.getElementById('chat-input-text'),
+    friendProgressModal: document.getElementById('friend-progress-modal'),
+    friendModalTitle: document.getElementById('friend-modal-title'),
+    closeFriendModalBtn: document.getElementById('close-friend-modal-btn'),
+    friendModalContent: document.getElementById('friend-modal-content'),
+    clearDataBtn: document.getElementById('clear-data-btn'),
+    footerGameCount: document.getElementById('footer-game-count'),
+  };
+}
+
+let els = queryEls();
+
+function refreshEls() {
+  els = queryEls();
+}
 
 function loadStoredLists() {
   try {
@@ -695,41 +710,45 @@ function launchRandomGame() {
 }
 
 function renderHero() {
+  if (!els.heroSection) return;
   const featured = state.games.find((g) => g.featured) || state.games[0];
-  const isSpecialTab = state.activeCategory === 'account' || state.activeCategory === 'social';
 
-  if (!featured || state.currentGameId || isSpecialTab) {
+  if (!featured || state.currentGameId) {
     els.heroSection.classList.add('is-hidden');
     return;
   }
 
   els.heroSection.classList.remove('is-hidden');
-  els.heroTitle.textContent = featured.title;
-  els.heroDescription.textContent = featured.description || '';
-  els.heroPlayBtn.textContent = `Play ${featured.title}`;
-  els.heroControlsHint.textContent = [featured.category, featured.controls].filter(Boolean).join(' · ');
+  if (els.heroTitle) els.heroTitle.textContent = featured.title;
+  if (els.heroDescription) els.heroDescription.textContent = featured.description || '';
+  if (els.heroPlayBtn) els.heroPlayBtn.textContent = `Play ${featured.title}`;
+  if (els.heroControlsHint) {
+    els.heroControlsHint.textContent = [featured.category, featured.controls].filter(Boolean).join(' · ');
+  }
 
-  if (featured.thumbnail) {
-    els.heroMediaTrigger.innerHTML = '';
-    els.heroImage.src = featured.thumbnail;
-    els.heroImage.alt = `${featured.title} cover artwork`;
-    els.heroImage.classList.remove('is-hidden');
-    els.heroMediaTrigger.appendChild(els.heroImage);
-  } else {
-    els.heroImage.removeAttribute('src');
-    els.heroImage.classList.add('is-hidden');
-    els.heroMediaTrigger.innerHTML = getSvgFallbackMarkup(featured.svgType, featured.title);
+  if (els.heroMediaTrigger && els.heroImage) {
+    if (featured.thumbnail) {
+      els.heroMediaTrigger.innerHTML = '';
+      els.heroImage.src = featured.thumbnail;
+      els.heroImage.alt = `${featured.title} cover artwork`;
+      els.heroImage.classList.remove('is-hidden');
+      els.heroMediaTrigger.appendChild(els.heroImage);
+    } else {
+      els.heroImage.removeAttribute('src');
+      els.heroImage.classList.add('is-hidden');
+      els.heroMediaTrigger.innerHTML = getSvgFallbackMarkup(featured.svgType, featured.title);
+    }
   }
 
   const triggerPlay = () => launchGame(featured.id);
-  els.heroPlayBtn.onclick = triggerPlay;
-  els.heroMediaTrigger.onclick = triggerPlay;
+  if (els.heroPlayBtn) els.heroPlayBtn.onclick = triggerPlay;
+  if (els.heroMediaTrigger) els.heroMediaTrigger.onclick = triggerPlay;
 }
 
 function renderSnapshotBar() {
-  const isSpecialTab = state.activeCategory === 'account' || state.activeCategory === 'social';
+  if (!els.snapshotBar) return;
 
-  if (state.isLoading || state.games.length === 0 || state.currentGameId || isSpecialTab) {
+  if (state.isLoading || state.games.length === 0 || state.currentGameId) {
     els.snapshotBar.classList.add('is-hidden');
     return;
   }
@@ -738,10 +757,10 @@ function renderSnapshotBar() {
   const completedCount = entries.filter((item) => item.status === 'completed').length;
 
   els.snapshotBar.classList.remove('is-hidden');
-  els.statTotalGames.textContent = String(state.games.length);
-  els.statSavedCount.textContent = String(entries.length);
-  els.statCompletedCount.textContent = String(completedCount);
-  els.statFriendsCount.textContent = String(state.friends.length);
+  if (els.statTotalGames) els.statTotalGames.textContent = String(state.games.length);
+  if (els.statSavedCount) els.statSavedCount.textContent = String(entries.length);
+  if (els.statCompletedCount) els.statCompletedCount.textContent = String(completedCount);
+  if (els.statFriendsCount) els.statFriendsCount.textContent = String(state.friends.length);
 }
 
 function renderCardMarkup(game) {
@@ -822,9 +841,9 @@ function attachImageFallbacks(container) {
 }
 
 function renderShelves() {
-  const isSpecialTab = state.activeCategory === 'account' || state.activeCategory === 'social';
+  if (!els.recentSection || !els.popularSection) return;
 
-  if (state.isLoading || state.games.length === 0 || isSpecialTab) {
+  if (state.isLoading || state.games.length === 0) {
     els.recentSection.classList.add('is-hidden');
     els.popularSection.classList.add('is-hidden');
     return;
@@ -835,7 +854,7 @@ function renderShelves() {
     .filter(Boolean)
     .slice(0, 4);
 
-  if (recentGames.length > 0 && !state.searchQuery.trim()) {
+  if (recentGames.length > 0 && !state.searchQuery.trim() && els.recentGrid) {
     els.recentSection.classList.remove('is-hidden');
     els.recentGrid.innerHTML = recentGames.map(renderCardMarkup).join('');
     attachImageFallbacks(els.recentGrid);
@@ -844,7 +863,7 @@ function renderShelves() {
   }
 
   const showPopular = state.activeCategory === 'all' && !state.searchQuery.trim() && !state.currentGameId;
-  if (showPopular) {
+  if (showPopular && els.popularGrid) {
     const popularGames = state.games.filter((g) => g.popular).slice(0, 8);
     if (popularGames.length > 0) {
       els.popularSection.classList.remove('is-hidden');
@@ -1192,9 +1211,9 @@ function setTabCloak(title, iconUrl, presetId = '') {
 function initPanicSystem() {
   try {
     const savedKey = localStorage.getItem('studyexams_panic_key_v1');
-    if (savedKey) panicState.key = savedKey;
+    if (savedKey && savedKey.trim()) panicState.key = savedKey;
     const savedUrl = localStorage.getItem('studyexams_panic_url_v1');
-    if (savedUrl) panicState.url = savedUrl;
+    if (savedUrl && savedUrl.trim()) panicState.url = normalizeHttpUrl(savedUrl);
   } catch {}
 
   updatePanicUI();
@@ -1206,7 +1225,8 @@ function initPanicSystem() {
         e.preventDefault();
         e.stopPropagation();
         panicState.isRecording = false;
-        panicState.key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        const rawKey = e.key && e.key !== 'Unidentified' ? e.key : e.code || '`';
+        panicState.key = rawKey.length === 1 ? rawKey.toLowerCase() : rawKey;
         try {
           localStorage.setItem('studyexams_panic_key_v1', panicState.key);
         } catch {}
@@ -1215,8 +1235,8 @@ function initPanicSystem() {
       }
 
       const keyLower = e.key ? e.key.toLowerCase() : '';
-      const panicKeyLower = panicState.key.toLowerCase();
-      const match = keyLower === panicKeyLower || e.code === panicState.key;
+      const panicKeyLower = String(panicState.key || '`').toLowerCase();
+      const match = (keyLower && keyLower === panicKeyLower) || (e.code && e.code === panicState.key);
 
       if (match) {
         const isInput =
@@ -1236,11 +1256,12 @@ function initPanicSystem() {
 }
 
 function triggerPanic() {
+  const targetUrl = normalizeHttpUrl(panicState.url);
   try {
     document.body.innerHTML = '';
-    window.location.replace(panicState.url || 'https://www.google.com');
+    window.location.replace(targetUrl);
   } catch {
-    window.location.href = panicState.url || 'https://www.google.com';
+    window.location.href = targetUrl;
   }
 }
 
@@ -1257,26 +1278,37 @@ function updatePanicUI() {
   }
 }
 
-function renderCatalog() {
-  if (state.activeCategory === 'account' || state.activeCategory === 'social') {
-    state.activeCategory = 'all';
-    syncCategoryControls();
-  }
+function showInlineFeedback(el, message, isError = false) {
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle('is-error', isError);
+  el.classList.remove('is-hidden');
+}
 
+function normalizeHttpUrl(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return 'https://www.google.com';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+}
+
+function renderCatalog() {
   if (els.toolbarControls) els.toolbarControls.classList.remove('is-hidden');
   if (els.catalogStatus) els.catalogStatus.classList.remove('is-hidden');
   if (els.gamesGrid) els.gamesGrid.classList.remove('is-hidden');
 
+  if (!els.gamesGrid) return;
+
   if (state.isLoading) {
     if (els.catalogStatus) els.catalogStatus.textContent = 'Loading...';
-    if (els.gamesGrid) els.gamesGrid.innerHTML = '';
+    els.gamesGrid.innerHTML = '';
     if (els.loadMoreWrap) els.loadMoreWrap.classList.add('is-hidden');
     return;
   }
 
-  if (state.errorMessage) {
-    els.catalogStatus.textContent = '';
-    els.loadMoreWrap.classList.add('is-hidden');
+  if (state.errorMessage && state.games.length === 0) {
+    if (els.catalogStatus) els.catalogStatus.textContent = '';
+    if (els.loadMoreWrap) els.loadMoreWrap.classList.add('is-hidden');
     els.gamesGrid.innerHTML = `
       <div class="empty-state">
         <h2>Could not load games</h2>
@@ -1292,12 +1324,12 @@ function renderCatalog() {
   if (els.footerGameCount) {
     els.footerGameCount.textContent = String(state.games.length);
   }
-  els.randomBtn.disabled = state.games.length === 0;
+  if (els.randomBtn) els.randomBtn.disabled = state.games.length === 0;
   if (els.heroRandomBtn) els.heroRandomBtn.disabled = state.games.length === 0;
 
   if (state.games.length === 0) {
-    els.catalogStatus.textContent = '0 games in catalog';
-    els.loadMoreWrap.classList.add('is-hidden');
+    if (els.catalogStatus) els.catalogStatus.textContent = '0 games in catalog';
+    if (els.loadMoreWrap) els.loadMoreWrap.classList.add('is-hidden');
     els.gamesGrid.innerHTML = `
       <div class="empty-state">
         <h2>No games added yet</h2>
@@ -1308,7 +1340,7 @@ function renderCatalog() {
   }
 
   if (filtered.length === 0) {
-    els.loadMoreWrap.classList.add('is-hidden');
+    if (els.loadMoreWrap) els.loadMoreWrap.classList.add('is-hidden');
     const isFavEmpty = state.activeCategory === 'favorites' && !state.searchQuery.trim();
     els.gamesGrid.innerHTML = `
       <div class="empty-state">
@@ -1323,7 +1355,7 @@ function renderCatalog() {
     `;
     document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
       state.searchQuery = '';
-      els.searchInput.value = '';
+      if (els.searchInput) els.searchInput.value = '';
       setCategory('all');
     });
     return;
@@ -1332,15 +1364,19 @@ function renderCatalog() {
   const visibleSlice = filtered.slice(0, state.visibleLimit);
   const remaining = filtered.length - visibleSlice.length;
 
-  els.catalogStatus.textContent = `Showing ${visibleSlice.length} of ${filtered.length} (${state.games.length} total)`;
+  if (els.catalogStatus) {
+    els.catalogStatus.textContent = `Showing ${visibleSlice.length} of ${filtered.length} (${state.games.length} total)`;
+  }
   els.gamesGrid.innerHTML = visibleSlice.map(renderCardMarkup).join('');
   attachImageFallbacks(els.gamesGrid);
 
-  if (remaining > 0) {
-    els.loadMoreWrap.classList.remove('is-hidden');
-    els.loadMoreBtn.textContent = `Load More (${remaining} left)`;
-  } else {
-    els.loadMoreWrap.classList.add('is-hidden');
+  if (els.loadMoreWrap && els.loadMoreBtn) {
+    if (remaining > 0) {
+      els.loadMoreWrap.classList.remove('is-hidden');
+      els.loadMoreBtn.textContent = `Load More (${remaining} left)`;
+    } else {
+      els.loadMoreWrap.classList.add('is-hidden');
+    }
   }
 }
 
@@ -1390,8 +1426,20 @@ async function fetchLocalGames() {
 }
 
 async function initCatalog() {
-  state.isLoading = true;
   state.errorMessage = '';
+
+  if (Array.isArray(EMBEDDED_GAMES) && EMBEDDED_GAMES.length > 0) {
+    state.games = deduplicateGames(EMBEDDED_GAMES);
+    state.isLoading = false;
+    renderHero();
+    renderSnapshotBar();
+    renderShelves();
+    renderCatalog();
+    renderCreditsGamesModalList();
+    return;
+  }
+
+  state.isLoading = true;
   renderSnapshotBar();
   renderShelves();
   renderCatalog();
@@ -1405,11 +1453,6 @@ async function initCatalog() {
     renderShelves();
     renderCatalog();
     renderCreditsGamesModalList();
-    if (state.activeCategory === 'account') renderAccountUI();
-    if (state.activeCategory === 'social') {
-      renderFriendsList();
-      renderChatsSidebar();
-    }
   } catch (err) {
     state.isLoading = false;
     state.errorMessage = `Could not load games.json (${err instanceof Error ? err.message : 'network error'}).`;
@@ -1710,38 +1753,39 @@ function bindEvents() {
   els.snapshotSocialTriggers.forEach((btn) => {
     btn.addEventListener('click', handleOpenSocial);
   });
-  document.getElementById('snapshot-social-trigger')?.addEventListener('click', handleOpenSocial);
 
   // Auth modal triggers
-  els.authModalOpenBtn.addEventListener('click', () => {
+  els.authModalOpenBtn?.addEventListener('click', () => {
     if (state.user) {
       renderAccountUI();
       els.accountModal?.classList.remove('is-hidden');
     } else {
-      els.modalAuthError.classList.add('is-hidden');
-      els.authModal.classList.remove('is-hidden');
+      els.modalAuthError?.classList.add('is-hidden');
+      els.authModal?.classList.remove('is-hidden');
     }
   });
 
-  els.authModalCloseBtn.addEventListener('click', () => {
-    els.authModal.classList.add('is-hidden');
+  els.authModalCloseBtn?.addEventListener('click', () => {
+    els.authModal?.classList.add('is-hidden');
   });
 
-  els.modalGoogleSigninBtn.addEventListener('click', handleGoogleSignIn);
-  els.accountSigninTabBtn?.addEventListener('click', handleGoogleSignIn);
+  els.modalGoogleSigninBtn?.addEventListener('click', handleGoogleSignIn);
   els.accountSigninModalBtn?.addEventListener('click', handleGoogleSignIn);
+  els.progressSigninInlineBtn?.addEventListener('click', () => {
+    els.modalAuthError?.classList.add('is-hidden');
+    els.authModal?.classList.remove('is-hidden');
+  });
 
   // Modals & Settings events
   els.openProgressBtn?.addEventListener('click', () => {
+    renderAccountUI();
     els.accountModal?.classList.remove('is-hidden');
   });
   els.accountModalCloseBtn?.addEventListener('click', () => {
     els.accountModal?.classList.add('is-hidden');
   });
 
-  els.openSocialBtn?.addEventListener('click', () => {
-    els.socialModal?.classList.remove('is-hidden');
-  });
+  els.openSocialBtn?.addEventListener('click', handleOpenSocial);
   els.socialModalCloseBtn?.addEventListener('click', () => {
     els.socialModal?.classList.add('is-hidden');
   });
@@ -1759,9 +1803,14 @@ function bindEvents() {
 
   // Settings modal events
   const handleOpenSettings = () => {
-    const currentTheme = localStorage.getItem('studyexams_theme_v1') || 'amber';
+    let currentTheme = 'amber';
+    try {
+      currentTheme = localStorage.getItem('studyexams_theme_v1') || 'amber';
+    } catch {}
     renderThemeSwatches(currentTheme);
     updatePanicUI();
+    els.panicUrlFeedback?.classList.add('is-hidden');
+    els.settingsCloakFeedback?.classList.add('is-hidden');
     els.settingsModal?.classList.remove('is-hidden');
   };
   els.openSettingsModalBtn?.addEventListener('click', handleOpenSettings);
@@ -1770,12 +1819,25 @@ function bindEvents() {
     els.settingsModal?.classList.add('is-hidden');
   });
 
+  // Backdrop click-to-close for all modals
+  [
+    els.authModal,
+    els.accountModal,
+    els.socialModal,
+    els.settingsModal,
+    els.creditsModal,
+    els.friendProgressModal,
+  ].forEach((modal) => {
+    modal?.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.add('is-hidden');
+      }
+    });
+  });
+
   // Panic button & Keybind handlers
   els.quickPanicBtn?.addEventListener('click', triggerPanic);
-
-  els.testPanicBtn?.addEventListener('click', () => {
-    triggerPanic();
-  });
+  els.testPanicBtn?.addEventListener('click', triggerPanic);
 
   els.recordPanicKeyBtn?.addEventListener('click', () => {
     panicState.isRecording = !panicState.isRecording;
@@ -1805,19 +1867,20 @@ function bindEvents() {
         try {
           localStorage.setItem('studyexams_panic_url_v1', url);
         } catch {}
+        showInlineFeedback(els.panicUrlFeedback, `Safe redirect URL set to ${url}`);
       }
     });
   });
 
   els.savePanicUrlBtn?.addEventListener('click', () => {
-    const url = els.settingsPanicUrlInput?.value.trim();
-    if (url) {
-      panicState.url = url;
-      try {
-        localStorage.setItem('studyexams_panic_url_v1', url);
-      } catch {}
-      alert(`Safe redirect URL saved: ${url}`);
-    }
+    const raw = els.settingsPanicUrlInput?.value.trim();
+    const url = normalizeHttpUrl(raw);
+    panicState.url = url;
+    if (els.settingsPanicUrlInput) els.settingsPanicUrlInput.value = url;
+    try {
+      localStorage.setItem('studyexams_panic_url_v1', url);
+    } catch {}
+    showInlineFeedback(els.panicUrlFeedback, `Safe redirect URL saved: ${url}`);
   });
 
   // Tab Cloaking presets
@@ -1830,6 +1893,7 @@ function bindEvents() {
       setTabCloak(preset.title, preset.icon, cloakId);
       if (els.settingsTitleInput) els.settingsTitleInput.value = preset.title;
       if (els.settingsIconInput) els.settingsIconInput.value = preset.icon.startsWith('data:') ? '' : preset.icon;
+      showInlineFeedback(els.settingsCloakFeedback, `Applied ${preset.name} disguise.`);
     }
   });
 
@@ -1839,7 +1903,7 @@ function bindEvents() {
     const customTitle = els.settingsTitleInput?.value.trim() || 'StudyExams';
     const customIcon = els.settingsIconInput?.value.trim() || '';
     setTabCloak(customTitle, customIcon, '');
-    alert('Tab disguise and title updated!');
+    showInlineFeedback(els.settingsCloakFeedback, 'Tab disguise and website name updated!');
   });
 
   // Selectable Theme Swatches (One-click theme application)
@@ -1852,14 +1916,14 @@ function bindEvents() {
     }
   });
 
-  els.signoutBtn.addEventListener('click', () => {
+  els.signoutBtn?.addEventListener('click', () => {
     signOutAccount().catch(() => {});
   });
 
-  els.theaterProgressForm.addEventListener('submit', handleTheaterProgressSave);
-  els.accountProfileForm.addEventListener('submit', handleProfileSave);
+  els.theaterProgressForm?.addEventListener('submit', handleTheaterProgressSave);
+  els.accountProfileForm?.addEventListener('submit', handleProfileSave);
 
-  els.accountProgressList.addEventListener('click', async (e) => {
+  els.accountProgressList?.addEventListener('click', async (e) => {
     const resumeBtn = e.target.closest('[data-resume-game-id]');
     if (resumeBtn) {
       els.accountModal?.classList.add('is-hidden');
@@ -1883,33 +1947,38 @@ function bindEvents() {
   });
 
   // Social & Friends events
-  els.openAddFriendBtn.addEventListener('click', () => {
-    els.addFriendFormWrap.classList.toggle('is-hidden');
+  els.openAddFriendBtn?.addEventListener('click', () => {
+    els.addFriendFormWrap?.classList.toggle('is-hidden');
   });
 
-  els.addFriendForm.addEventListener('submit', async (e) => {
+  els.addFriendForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!state.user?.uid) return;
-    const fUid = els.friendUidInput.value.trim();
-    const fName = els.friendNameInput.value.trim();
+    if (!state.user?.uid) {
+      showInlineFeedback(els.friendAddFeedback, 'Please sign in first to add friends.', true);
+      return;
+    }
+    const fUid = els.friendUidInput?.value.trim() || '';
+    const fName = els.friendNameInput?.value.trim() || '';
     if (!fUid || !fName) return;
 
-    els.friendAddFeedback.classList.add('is-hidden');
+    els.friendAddFeedback?.classList.add('is-hidden');
+    els.friendAddFeedback?.classList.remove('is-error');
     try {
       await addFriend(state.user.uid, fUid, fName);
-      els.friendUidInput.value = '';
-      els.friendNameInput.value = '';
-      els.addFriendFormWrap.classList.add('is-hidden');
-      els.friendAddFeedback.textContent = 'Friend added successfully!';
-      els.friendAddFeedback.classList.remove('is-hidden');
+      if (els.friendUidInput) els.friendUidInput.value = '';
+      if (els.friendNameInput) els.friendNameInput.value = '';
+      els.addFriendFormWrap?.classList.add('is-hidden');
+      showInlineFeedback(els.friendAddFeedback, 'Friend added successfully!');
     } catch (err) {
-      els.friendAddFeedback.textContent = err instanceof Error ? err.message : 'Could not add friend.';
-      els.friendAddFeedback.classList.add('is-error');
-      els.friendAddFeedback.classList.remove('is-hidden');
+      showInlineFeedback(
+        els.friendAddFeedback,
+        err instanceof Error ? err.message : 'Could not add friend.',
+        true
+      );
     }
   });
 
-  els.friendsListContainer.addEventListener('click', async (e) => {
+  els.friendsListContainer?.addEventListener('click', async (e) => {
     const removeBtn = e.target.closest('[data-remove-friend-uid]');
     if (removeBtn) {
       const fUid = removeBtn.dataset.removeFriendUid;
@@ -1921,14 +1990,14 @@ function bindEvents() {
 
     const chatBtn = e.target.closest('[data-chat-friend-uid]');
     if (chatBtn) {
+      if (!state.user?.uid) return;
       const fUid = chatBtn.dataset.chatFriendUid;
       const fName = chatBtn.dataset.friendName;
-      // Check if DM chat exists
       const existingChat = state.chats.find((c) => !c.isGroup && c.members.includes(fUid));
       if (existingChat) {
         setActiveChat(existingChat.id);
       } else {
-        const chatId = await createChatRoom([state.user.uid, fUid], false, `Chat with ${fName}`);
+        const chatId = await createChatRoom([state.user.uid, fUid], false, `Chat with ${fName}`).catch(() => null);
         if (chatId) setActiveChat(chatId);
       }
       return;
@@ -1938,20 +2007,30 @@ function bindEvents() {
     if (progressBtn) {
       const fUid = progressBtn.dataset.viewFriendUid;
       const fName = progressBtn.dataset.friendName;
-      els.friendModalTitle.textContent = `${fName}'s Game Progress`;
-      els.friendModalContent.innerHTML = '<div class="stage-spinner" style="margin: 20px auto;"></div>';
-      els.friendProgressModal.classList.remove('is-hidden');
+      if (els.friendModalTitle) els.friendModalTitle.textContent = `${fName}'s Game Progress`;
+      if (els.friendModalContent) {
+        els.friendModalContent.innerHTML = '<div class="stage-spinner" style="margin: 20px auto;"></div>';
+      }
+      els.friendProgressModal?.classList.remove('is-hidden');
 
       try {
         const progressItems = await fetchFriendProgress(fUid);
+        if (!els.friendModalContent) return;
         if (progressItems.length === 0) {
-          els.friendModalContent.innerHTML = '<p style="text-align:center; color: var(--text-muted); padding: 20px;">No saved game progress found for this friend yet.</p>';
+          els.friendModalContent.innerHTML =
+            '<p style="text-align:center; color: var(--text-muted); padding: 20px;">No saved game progress found for this friend yet.</p>';
         } else {
           els.friendModalContent.innerHTML = progressItems
             .map((item) => {
               const game = state.games.find((g) => g.id === item.gameId);
               const t = game?.title || item.gameTitle || item.gameId;
-              const meta = [item.level, item.bestScore ? `Best ${item.bestScore}` : '', item.playMinutes ? `${item.playMinutes}m played` : ''].filter(Boolean).join(' · ');
+              const meta = [
+                item.level,
+                item.bestScore ? `Best ${item.bestScore}` : '',
+                item.playMinutes ? `${item.playMinutes}m played` : '',
+              ]
+                .filter(Boolean)
+                .join(' · ');
               return `
                 <div class="progress-entry-card" style="margin-bottom: 8px;">
                   <div class="progress-entry-body">
@@ -1969,95 +2048,122 @@ function bindEvents() {
             .join('');
         }
       } catch {
-        els.friendModalContent.innerHTML = '<p style="text-align:center; color: var(--accent-rose); padding: 20px;">Could not load friend progress.</p>';
+        if (els.friendModalContent) {
+          els.friendModalContent.innerHTML =
+            '<p style="text-align:center; color: var(--accent-rose); padding: 20px;">Could not load friend progress.</p>';
+        }
       }
     }
   });
 
-  els.closeFriendModalBtn.addEventListener('click', () => {
-    els.friendProgressModal.classList.add('is-hidden');
+  els.closeFriendModalBtn?.addEventListener('click', () => {
+    els.friendProgressModal?.classList.add('is-hidden');
   });
 
-  els.chatRoomsSidebar.addEventListener('click', (e) => {
+  els.chatRoomsSidebar?.addEventListener('click', (e) => {
     const tab = e.target.closest('[data-chat-id]');
     if (tab) {
       setActiveChat(tab.dataset.chatId);
     }
   });
 
-  els.chatMessageForm.addEventListener('submit', async (e) => {
+  els.chatMessageForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!state.user || !state.activeChatId) return;
-    const text = els.chatInputText.value.trim();
+    const text = els.chatInputText?.value.trim() || '';
     if (!text) return;
     const senderName = state.userProfile?.displayName || state.user.displayName || 'Student';
 
-    els.chatInputText.value = '';
+    if (els.chatInputText) els.chatInputText.value = '';
     await sendMessage(state.activeChatId, state.user.uid, senderName, text).catch(() => {});
   });
 
-  els.newGroupBtn.addEventListener('click', async () => {
+  els.newGroupBtn?.addEventListener('click', () => {
+    els.groupCreateFeedback?.classList.add('is-hidden');
     if (!state.user || state.friends.length === 0) {
-      alert('Add at least one friend to create a group chat.');
+      els.newGroupFormWrap?.classList.remove('is-hidden');
+      showInlineFeedback(
+        els.groupCreateFeedback,
+        state.user ? 'Add at least one friend first to create a group chat.' : 'Sign in and add a friend first.',
+        true
+      );
       return;
     }
-    const groupName = prompt('Enter Group Chat Name:', 'Study & Gaming Squad');
-    if (!groupName) return;
-    const memberUids = [state.user.uid, ...state.friends.map((f) => f.friendUid)];
-    const chatId = await createChatRoom(memberUids, true, groupName);
-    if (chatId) setActiveChat(chatId);
+    els.newGroupFormWrap?.classList.toggle('is-hidden');
+    if (els.newGroupFormWrap && !els.newGroupFormWrap.classList.contains('is-hidden')) {
+      els.groupNameInput?.focus();
+    }
   });
 
-  els.searchInput.addEventListener('input', (e) => {
+  els.newGroupForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!state.user || state.friends.length === 0) {
+      showInlineFeedback(els.groupCreateFeedback, 'Add at least one friend first.', true);
+      return;
+    }
+    const groupName = els.groupNameInput?.value.trim() || 'Study & Gaming Squad';
+    const memberUids = [state.user.uid, ...state.friends.map((f) => f.friendUid)];
+    try {
+      const chatId = await createChatRoom(memberUids, true, groupName);
+      if (els.groupNameInput) els.groupNameInput.value = '';
+      els.newGroupFormWrap?.classList.add('is-hidden');
+      if (chatId) setActiveChat(chatId);
+    } catch {
+      showInlineFeedback(els.groupCreateFeedback, 'Could not create group chat.', true);
+    }
+  });
+
+  els.searchInput?.addEventListener('input', (e) => {
     state.searchQuery = e.target.value;
     state.visibleLimit = PAGE_SIZE;
     renderShelves();
     renderCatalog();
   });
 
-  els.sortSelect.addEventListener('change', (e) => {
+  els.sortSelect?.addEventListener('change', (e) => {
     state.sortOrder = e.target.value;
     state.visibleLimit = PAGE_SIZE;
     renderCatalog();
   });
 
-  els.loadMoreBtn.addEventListener('click', () => {
+  els.loadMoreBtn?.addEventListener('click', () => {
     state.visibleLimit += PAGE_SIZE;
     renderCatalog();
   });
 
-  handleGridInteraction(els.gamesGrid);
-  handleGridInteraction(els.recentGrid);
-  handleGridInteraction(els.popularGrid);
+  if (els.gamesGrid) handleGridInteraction(els.gamesGrid);
+  if (els.recentGrid) handleGridInteraction(els.recentGrid);
+  if (els.popularGrid) handleGridInteraction(els.popularGrid);
 
-  els.randomBtn.addEventListener('click', launchRandomGame);
+  els.randomBtn?.addEventListener('click', launchRandomGame);
   els.heroRandomBtn?.addEventListener('click', launchRandomGame);
 
-  els.brandLink.addEventListener('click', (e) => {
+  els.brandLink?.addEventListener('click', (e) => {
     e.preventDefault();
     if (state.currentGameId) closeTheater();
     setCategory('all');
   });
 
-  els.backToLibraryBtn.addEventListener('click', closeTheater);
-  els.stageBackBtn.addEventListener('click', closeTheater);
+  els.backToLibraryBtn?.addEventListener('click', closeTheater);
+  els.stageBackBtn?.addEventListener('click', closeTheater);
 
-  els.stageRetryBtn.addEventListener('click', () => {
+  els.stageRetryBtn?.addEventListener('click', () => {
     const game = state.games.find((g) => g.id === state.currentGameId);
     if (game) mountGameIframe(game);
   });
 
-  els.favoriteTheaterBtn.addEventListener('click', () => {
+  els.favoriteTheaterBtn?.addEventListener('click', () => {
     if (state.currentGameId) toggleFavorite(state.currentGameId);
   });
 
-  els.reloadGameBtn.addEventListener('click', () => {
+  els.reloadGameBtn?.addEventListener('click', () => {
     const game = state.games.find((g) => g.id === state.currentGameId);
     if (game) mountGameIframe(game);
   });
 
-  els.fullscreenBtn.addEventListener('click', () => {
+  els.fullscreenBtn?.addEventListener('click', () => {
     const target = els.iframeStage;
+    if (!target) return;
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
     } else if (target.requestFullscreen) {
@@ -2065,7 +2171,7 @@ function bindEvents() {
     }
   });
 
-  els.clearRecentBtn.addEventListener('click', () => {
+  els.clearRecentBtn?.addEventListener('click', () => {
     state.recentIds = [];
     try {
       localStorage.removeItem(RECENT_KEY);
@@ -2076,7 +2182,7 @@ function bindEvents() {
     renderShelves();
   });
 
-  els.clearDataBtn.addEventListener('click', () => {
+  els.clearDataBtn?.addEventListener('click', () => {
     state.favorites.clear();
     saveFavorites();
     updateTheaterFavoriteButton();
@@ -2088,8 +2194,19 @@ function bindEvents() {
 export function initApp() {
   if (state.initialized) return;
   state.initialized = true;
-  loadStoredLists();
-  initPanicSystem();
+  refreshEls();
+
+  try {
+    loadStoredLists();
+  } catch (err) {
+    console.error('loadStoredLists warning:', err);
+  }
+
+  try {
+    initPanicSystem();
+  } catch (err) {
+    console.error('initPanicSystem warning:', err);
+  }
 
   try {
     const savedTheme = localStorage.getItem('studyexams_theme_v1') || 'amber';
@@ -2101,10 +2218,22 @@ export function initApp() {
     setTabCloak(savedTitle, savedIcon, savedCloak);
     if (els.settingsTitleInput) els.settingsTitleInput.value = savedTitle;
     if (els.settingsIconInput) els.settingsIconInput.value = savedIcon.startsWith('data:') ? '' : savedIcon;
-  } catch {}
+  } catch (err) {
+    console.error('Theme/cloak restore warning:', err);
+  }
 
-  syncCategoryControls();
-  bindEvents();
-  initAuthSync();
+  try {
+    syncCategoryControls();
+    bindEvents();
+  } catch (err) {
+    console.error('Event binding error:', err);
+  }
+
+  try {
+    initAuthSync();
+  } catch (err) {
+    console.error('Auth sync warning:', err);
+  }
+
   initCatalog();
 }

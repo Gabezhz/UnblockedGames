@@ -21,7 +21,7 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <link id="site-favicon" rel="shortcut icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f59e0b'><path d='M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 15.5l-7-3.82V18l7 3.82 7-3.82v-3.32l-7 3.82z'/></svg>" />
+    <link id="site-favicon" rel="shortcut icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f59e0b'%3E%3Cpath d='M12 3L1 9l11 6 9-4.91V17h2V9L12 3zm0 15.5l-7-3.82V18l7 3.82 7-3.82v-3.32l-7 3.82z'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
@@ -416,6 +416,16 @@
                 <button type="button" id="new-group-btn" class="btn-secondary">New Group</button>
               </div>
 
+              <div id="new-group-form-wrap" class="add-friend-form-wrap is-hidden">
+                <form id="new-group-form" class="add-friend-form" autocomplete="off">
+                  <div style="display: flex; gap: 8px;">
+                    <input type="text" id="group-name-input" class="field-control" maxlength="64" required placeholder="Group chat name (e.g. Study Squad)" />
+                    <button type="submit" class="btn-primary">Create</button>
+                  </div>
+                </form>
+                <p id="group-create-feedback" class="progress-feedback is-hidden"></p>
+              </div>
+
               <div class="chat-main-container" style="grid-template-columns: 140px 1fr; min-height: 220px;">
                 <div class="chat-rooms-sidebar" id="chat-rooms-sidebar"></div>
                 <div class="chat-thread-pane">
@@ -475,6 +485,7 @@
                   <button type="button" id="save-panic-url-btn" class="btn-secondary" style="flex-shrink: 0;">Save URL</button>
                   <button type="button" id="test-panic-btn" class="btn-primary" style="flex-shrink: 0;" title="Test redirect immediately">Test Panic</button>
                 </div>
+                <p id="panic-url-feedback" class="progress-feedback is-hidden" aria-live="polite" style="margin-top: 6px;"></p>
               </div>
 
               <div class="panic-key-presets" style="margin-top: 10px;">
@@ -555,6 +566,7 @@
                 </label>
               </div>
               <button type="submit" class="btn-secondary" style="align-self: flex-start;">Apply Custom Name &amp; URL</button>
+              <p id="settings-cloak-feedback" class="progress-feedback is-hidden" aria-live="polite"></p>
             </form>
           </div>
 
