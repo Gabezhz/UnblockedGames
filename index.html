@@ -482,7 +482,6 @@
         <div class="settings-tabs-nav" role="tablist" aria-label="Settings sections">
           <button type="button" role="tab" aria-selected="true" class="settings-tab-btn is-active" data-settings-tab="theme">Themes</button>
           <button type="button" role="tab" aria-selected="false" class="settings-tab-btn" data-settings-tab="cloak">Tab Cloak</button>
-          <button type="button" role="tab" aria-selected="false" class="settings-tab-btn" data-settings-tab="panic">Panic Key</button>
         </div>
 
         <div class="modal-body modal-scroll-body settings-modal-body">
@@ -561,33 +560,6 @@
               </div>
               <p id="settings-cloak-feedback" class="progress-feedback is-hidden" aria-live="polite"></p>
             </form>
-          </section>
-
-          <!-- Tab 3: Panic Keybind & Redirect URL -->
-          <section class="settings-pane is-hidden" data-settings-pane="panic" aria-labelledby="settings-panic-heading">
-            <p id="settings-panic-heading" class="settings-section-sub">
-              Press your chosen key anytime to immediately close the page and jump to a safe website.
-            </p>
-            <div class="panic-config-box">
-              <div class="panic-key-row">
-                <div class="panic-key-display">
-                  <span class="field-label">Panic Key</span>
-                  <kbd id="settings-panic-key-display" class="panic-key-badge">`</kbd>
-                </div>
-                <button type="button" id="record-panic-key-btn" class="btn-primary btn-sm">Bind Key</button>
-              </div>
-              <p id="record-key-status" class="record-key-status is-hidden">Press any key on your keyboard now...</p>
-
-              <label class="field-group field-group-spaced">
-                <span class="field-label">Redirect Website URL (Default: google.com)</span>
-                <div class="inline-form-row">
-                  <input type="url" id="settings-panic-url-input" class="field-control" value="https://www.google.com" required placeholder="https://www.google.com" />
-                  <button type="button" id="save-panic-url-btn" class="btn-secondary">Save</button>
-                  <button type="button" id="test-panic-btn" class="btn-ghost">Test</button>
-                </div>
-              </label>
-              <p id="panic-url-feedback" class="progress-feedback is-hidden" aria-live="polite"></p>
-            </div>
           </section>
 
         </div>

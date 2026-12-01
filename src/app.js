@@ -120,12 +120,6 @@ const CLOAK_PRESETS = {
   },
 };
 
-const panicState = {
-  key: '`',
-  url: 'https://www.google.com',
-  isRecording: false,
-};
-
 const state = {
   games: [],
   activeCategory: 'all',
