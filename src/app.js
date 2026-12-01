@@ -1,23 +1,3 @@
-import {
-  addFriend,
-  createChatRoom,
-  deleteCloudGameProgress,
-  ensureUserProfile,
-  fetchFriendProgress,
-  removeFriend,
-  saveCloudGameProgress,
-  sendMessage,
-  signInWithGoogle,
-  signOutAccount,
-  subscribeAuth,
-  subscribeChats,
-  subscribeFriends,
-  subscribeGameProgressList,
-  subscribeMessages,
-  subscribeUserProfile,
-  syncUserLibraryLists,
-  updateUserProfileInfo,
-} from './firebase.js';
 import { EMBEDDED_GAMES } from './gamesData.js';
 
 const FAVORITES_KEY = 'playdeck_favorites_v1';
@@ -25,6 +5,48 @@ const RECENT_KEY = 'playdeck_recent_v1';
 const LOCAL_PROGRESS_KEY = 'studyexams_progress_v1';
 const PAGE_SIZE = 36;
 const EMBED_TIMEOUT_MS = 10000;
+
+let firebaseModulePromise = null;
+function getFirebase() {
+  if (firebaseModulePromise) return firebaseModulePromise;
+
+  const tryResolve = async () => {
+    if (typeof window !== 'undefined' && typeof window.__PLAYDECK_GET_FIREBASE__ === 'function') {
+      return window.__PLAYDECK_GET_FIREBASE__();
+    }
+    // Wait briefly for module script main.js to register window.__PLAYDECK_GET_FIREBASE__
+    if (typeof window !== 'undefined') {
+      await new Promise((resolve) => {
+        if (typeof window.__PLAYDECK_GET_FIREBASE__ === 'function') {
+          resolve();
+          return;
+        }
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          window.removeEventListener('playdeck:firebase-ready', finish);
+          resolve();
+        };
+        window.addEventListener('playdeck:firebase-ready', finish);
+        setTimeout(finish, 1200);
+      });
+      if (typeof window.__PLAYDECK_GET_FIREBASE__ === 'function') {
+        return window.__PLAYDECK_GET_FIREBASE__();
+      }
+    }
+    const devFbPath = '/src/firebase.js';
+    return import(/* @vite-ignore */ devFbPath);
+  };
+
+  firebaseModulePromise = tryResolve().catch((err) => {
+    console.error('Firebase module load warning:', err);
+    firebaseModulePromise = null;
+    return null;
+  });
+
+  return firebaseModulePromise;
+}
 
 const CATEGORY_ALIASES = {
   racing: ['racing', 'driving', 'car', 'drift', 'parking'],
@@ -50,14 +72,14 @@ const STATUS_LABELS = {
 };
 
 const THEMES = [
-  { id: 'amber', name: 'Warm Amber', color: '#f59e0b', sub: 'Study Focus' },
-  { id: 'emerald', name: 'Matrix Mint', color: '#10b981', sub: 'Terminal Green' },
-  { id: 'cyan', name: 'Neon Cyan', color: '#06b6d4', sub: 'Electric Cyber' },
-  { id: 'rose', name: 'Sunset Rose', color: '#fb7185', sub: 'Cyberpunk Blush' },
-  { id: 'violet', name: 'Cyber Violet', color: '#8b5cf6', sub: 'Synthwave Indigo' },
-  { id: 'sapphire', name: 'Deep Sapphire', color: '#3b82f6', sub: 'Executive Blue' },
-  { id: 'crimson', name: 'Crimson Flame', color: '#ef4444', sub: 'Dark Ruby Glow' },
-  { id: 'slate', name: 'Stealth Slate', color: '#94a3b8', sub: 'Monochrome Minimal' },
+  { id: 'amber', name: 'Obsidian Amber', sub: 'Study Focus', canvas: '#0b111e', surface: '#131c2e', color: '#f59e0b' },
+  { id: 'emerald', name: 'Forest Terminal', sub: 'Deep Spruce', canvas: '#07130f', surface: '#0f221b', color: '#10b981' },
+  { id: 'cyan', name: 'Arctic Cyan', sub: 'Oceanic Slate', canvas: '#071219', surface: '#0e1f2b', color: '#06b6d4' },
+  { id: 'rose', name: 'Dusk Velvet', sub: 'Warm Charcoal', canvas: '#140c13', surface: '#211420', color: '#fb7185' },
+  { id: 'violet', name: 'Midnight Indigo', sub: 'Deep Twilight', canvas: '#0c0a1c', surface: '#161330', color: '#8b5cf6' },
+  { id: 'sapphire', name: 'Executive Cobalt', sub: 'Steel Midnight', canvas: '#081020', surface: '#111d35', color: '#3b82f6' },
+  { id: 'crimson', name: 'Carbon Crimson', sub: 'Dark Graphite', canvas: '#130b0d', surface: '#201316', color: '#ef4444' },
+  { id: 'slate', name: 'Stealth Mono', sub: 'Pure Graphite', canvas: '#0c0e12', surface: '#171a21', color: '#cbd5e1' },
 ];
 
 const CLOAK_PRESETS = {
@@ -104,9 +126,13 @@ const state = {
   activeCategory: 'all',
   progressFilter: 'all',
   searchQuery: '',
+  creditsSearchQuery: '',
   sortOrder: 'default',
   visibleLimit: PAGE_SIZE,
   currentGameId: null,
+  heroIndex: 0,
+  cinemaWide: false,
+  stageFullscreen: false,
   favorites: new Set(),
   recentIds: [],
   progressMap: new Map(),
@@ -121,10 +147,11 @@ const state = {
   userProfile: null,
   unsubProfile: null,
   unsubProgress: null,
-  isLoading: true,
+  isLoading: false,
   errorMessage: '',
   publicPrefix: './',
   initialized: false,
+  authSyncStarted: false,
   embedTimeoutId: null,
   sessionStartMs: null,
   sessionTimerId: null,
@@ -136,10 +163,15 @@ function queryEls() {
     filterTabs: document.querySelectorAll('[data-category]'),
     progressFilterTabs: document.querySelectorAll('[data-progress-filter]'),
     authModalOpenBtn: document.getElementById('auth-modal-open-btn'),
+    topbarUserAvatar: document.getElementById('topbar-user-avatar'),
     authBtnLabel: document.getElementById('auth-btn-label'),
     authModal: document.getElementById('auth-modal'),
     authModalCloseBtn: document.getElementById('auth-modal-close-btn'),
     modalGoogleSigninBtn: document.getElementById('modal-google-signin-btn'),
+    modalGoogleSigninLabel: document.getElementById('modal-google-signin-label'),
+    authNewtabWrap: document.getElementById('auth-newtab-wrap'),
+    authOpenNewtabLink: document.getElementById('auth-open-newtab-link'),
+    authContinueLocalBtn: document.getElementById('auth-continue-local-btn'),
     modalAuthError: document.getElementById('modal-auth-error'),
     accountModal: document.getElementById('account-modal'),
     openProgressBtn: document.getElementById('open-progress-btn'),
@@ -147,14 +179,22 @@ function queryEls() {
     socialModal: document.getElementById('social-modal'),
     openSocialBtn: document.getElementById('open-social-btn'),
     socialModalCloseBtn: document.getElementById('social-modal-close-btn'),
+    socialMyUidBar: document.getElementById('social-my-uid-bar'),
+    socialUidCode: document.getElementById('social-uid-code'),
+    socialCopyUidBtn: document.getElementById('social-copy-uid-btn'),
     settingsModal: document.getElementById('settings-modal'),
     openSettingsModalBtn: document.getElementById('open-settings-modal-btn'),
     openSettingsFooterBtn: document.getElementById('open-settings-footer-btn'),
     settingsModalCloseBtn: document.getElementById('settings-modal-close-btn'),
+    settingsTabBtns: document.querySelectorAll('[data-settings-tab]'),
+    settingsPanes: document.querySelectorAll('[data-settings-pane]'),
     settingsForm: document.getElementById('settings-form'),
     settingsTitleInput: document.getElementById('settings-title-input'),
     settingsIconInput: document.getElementById('settings-icon-input'),
+    resetCloakBtn: document.getElementById('reset-cloak-btn'),
     settingsCloakFeedback: document.getElementById('settings-cloak-feedback'),
+    cloakPreviewFavicon: document.getElementById('cloak-preview-favicon'),
+    cloakPreviewTitle: document.getElementById('cloak-preview-title'),
     cloakPresetsContainer: document.getElementById('cloak-presets-container'),
     themeSwatchesGrid: document.getElementById('theme-swatches-grid'),
     settingsPanicKeyDisplay: document.getElementById('settings-panic-key-display'),
@@ -164,19 +204,24 @@ function queryEls() {
     savePanicUrlBtn: document.getElementById('save-panic-url-btn'),
     panicUrlFeedback: document.getElementById('panic-url-feedback'),
     testPanicBtn: document.getElementById('test-panic-btn'),
-    quickPanicBtn: document.getElementById('quick-panic-btn'),
-    topbarPanicKey: document.getElementById('topbar-panic-key'),
-    theaterPanicKey: document.getElementById('theater-panic-key'),
     creditsModal: document.getElementById('credits-modal'),
     openCreditsBtn: document.getElementById('open-credits-btn'),
     openCreditsFooterBtn: document.getElementById('open-credits-footer-btn'),
     creditsModalCloseBtn: document.getElementById('credits-modal-close-btn'),
     creditsCatalogCount: document.getElementById('credits-catalog-count'),
+    creditsSearchInput: document.getElementById('credits-search-input'),
     modalCreditsGamesList: document.getElementById('modal-credits-games-list'),
     randomBtn: document.getElementById('random-game-btn'),
     heroRandomBtn: document.getElementById('hero-random-btn'),
+    heroFavBtn: document.getElementById('hero-fav-btn'),
+    heroPrevBtn: document.getElementById('hero-prev-btn'),
+    heroNextBtn: document.getElementById('hero-next-btn'),
+    heroDots: document.getElementById('hero-dots'),
+    heroCounter: document.getElementById('hero-counter'),
     brandLink: document.getElementById('brand-link'),
+    brandNameText: document.getElementById('brand-name-text'),
     heroSection: document.getElementById('hero-section'),
+    heroKicker: document.getElementById('hero-kicker'),
     heroTitle: document.getElementById('hero-title'),
     heroDescription: document.getElementById('hero-description'),
     heroPlayBtn: document.getElementById('hero-play-btn'),
@@ -195,6 +240,7 @@ function queryEls() {
     theaterSubtitle: document.getElementById('theater-subtitle'),
     theaterDescription: document.getElementById('theater-description'),
     iframeStage: document.getElementById('iframe-stage'),
+    stageExitFullscreenBtn: document.getElementById('stage-exit-fullscreen-btn'),
     iframeMount: document.getElementById('iframe-mount'),
     stageLoading: document.getElementById('stage-loading'),
     stageLoadingTitle: document.getElementById('stage-loading-title'),
@@ -206,6 +252,8 @@ function queryEls() {
     favoriteTheaterBtn: document.getElementById('favorite-theater-btn'),
     favoriteTheaterLabel: document.getElementById('favorite-theater-label'),
     reloadGameBtn: document.getElementById('reload-game-btn'),
+    theaterWideBtn: document.getElementById('theater-wide-btn'),
+    theaterWideLabel: document.getElementById('theater-wide-label'),
     fullscreenBtn: document.getElementById('fullscreen-btn'),
     theaterProgressForm: document.getElementById('theater-progress-form'),
     progressSyncHint: document.getElementById('progress-sync-hint'),
@@ -223,6 +271,7 @@ function queryEls() {
     popularSection: document.getElementById('popular-section'),
     popularGrid: document.getElementById('popular-grid'),
     searchInput: document.getElementById('search-input'),
+    searchClearBtn: document.getElementById('search-clear-btn'),
     sortSelect: document.getElementById('sort-select'),
     catalogStatus: document.getElementById('catalog-status'),
     gamesGrid: document.getElementById('games-grid'),
@@ -237,6 +286,9 @@ function queryEls() {
     profileAvatarCircle: document.getElementById('profile-avatar-circle'),
     profileEmailText: document.getElementById('profile-email-text'),
     profileStatsText: document.getElementById('profile-stats-text'),
+    profileUidCode: document.getElementById('profile-uid-code'),
+    copyUidBtn: document.getElementById('copy-uid-btn'),
+    copyUidFeedback: document.getElementById('copy-uid-feedback'),
     signoutBtn: document.getElementById('signout-btn'),
     profileNameInput: document.getElementById('profile-name-input'),
     profileGoalInput: document.getElementById('profile-goal-input'),
@@ -314,10 +366,12 @@ function saveFavorites() {
   try {
     localStorage.setItem(FAVORITES_KEY, JSON.stringify(favArr));
   } catch {
-    // Ignore quota errors
+    // Ignore storage quota / privacy mode restrictions
   }
   if (state.user?.uid) {
-    syncUserLibraryLists(state.user.uid, favArr, state.recentIds).catch(() => {});
+    getFirebase()
+      .then((fb) => fb?.syncUserLibraryLists(state.user.uid, favArr, state.recentIds))
+      .catch(() => {});
   }
 }
 
@@ -326,7 +380,7 @@ function saveLocalProgressMap() {
     const obj = Object.fromEntries(state.progressMap.entries());
     localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(obj));
   } catch {
-    // Ignore quota errors
+    // Ignore quota restrictions
   }
 }
 
@@ -335,10 +389,12 @@ function recordRecent(gameId) {
   try {
     localStorage.setItem(RECENT_KEY, JSON.stringify(state.recentIds));
   } catch {
-    // Ignore quota errors
+    // Ignore quota restrictions
   }
   if (state.user?.uid) {
-    syncUserLibraryLists(state.user.uid, Array.from(state.favorites), state.recentIds).catch(() => {});
+    getFirebase()
+      .then((fb) => fb?.syncUserLibraryLists(state.user.uid, Array.from(state.favorites), state.recentIds))
+      .catch(() => {});
   }
 }
 
@@ -409,8 +465,13 @@ function createIframeFromJsonString(iframeHtml, fallbackTitle) {
   const iframe = document.createElement('iframe');
   iframe.src = src;
   iframe.title = parsedIframe.getAttribute('title') || fallbackTitle || 'Game Frame';
-  iframe.setAttribute('allowfullscreen', '');
-  iframe.setAttribute('allow', parsedIframe.getAttribute('allow') || 'fullscreen; autoplay; gamepad');
+  iframe.setAttribute('allowfullscreen', 'true');
+  iframe.setAttribute('webkitallowfullscreen', 'true');
+  iframe.setAttribute('mozallowfullscreen', 'true');
+  iframe.setAttribute(
+    'allow',
+    'fullscreen *; autoplay *; gamepad *; clipboard-write; accelerometer; gyroscope'
+  );
 
   const referrerPolicy = parsedIframe.getAttribute('referrerpolicy');
   if (referrerPolicy) iframe.setAttribute('referrerpolicy', referrerPolicy);
@@ -418,64 +479,87 @@ function createIframeFromJsonString(iframeHtml, fallbackTitle) {
   return iframe;
 }
 
-function getSvgFallbackMarkup(svgType, title) {
+function getSvgFallbackMarkup(svgType, title, category = '') {
   const safeTitle = escapeHtml(title);
-  if (svgType === 'skiing') {
-    return `
-      <div class="game-thumb-fallback">
-        <svg width="84" height="64" viewBox="0 0 84 64" fill="none" aria-hidden="true">
-          <path d="M8 52 L34 20 L48 34 L60 18 L76 52 Z" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
-          <path d="M12 52 Q36 40 72 48" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="42" cy="24" r="5" fill="#F8FAFC"/>
-          <path d="M34 32 L46 28 L52 36" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>${safeTitle}</span>
-      </div>
-    `;
+  const kind = String(svgType || category || '').toLowerCase();
+  const safeCat = escapeHtml(category || svgType || 'Activity');
+  let art = `
+    <svg width="64" height="48" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <rect x="8" y="12" width="48" height="24" rx="10" fill="rgba(255,255,255,0.04)"/>
+      <path d="M18 24h8M22 20v8M41 21h.01M46 26h.01" stroke-linecap="round"/>
+    </svg>`;
+
+  if (kind.includes('ski') || kind.includes('snow')) {
+    art = `
+      <svg width="80" height="56" viewBox="0 0 84 64" fill="none" aria-hidden="true">
+        <path d="M8 52 L34 20 L48 34 L60 18 L76 52 Z" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <path d="M12 52 Q36 40 72 48" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="42" cy="24" r="5" fill="#F8FAFC"/>
+        <path d="M34 32 L46 28 L52 36" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+  } else if (kind.includes('rac') || kind.includes('driv') || kind.includes('car') || kind.includes('drift')) {
+    art = `
+      <svg width="78" height="54" viewBox="0 0 80 56" fill="none" aria-hidden="true">
+        <path d="M10 42 L26 14 H54 L70 42" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <path d="M40 16 V42" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>
+        <rect x="26" y="24" width="28" height="14" rx="5" fill="rgba(255,255,255,0.08)" stroke="currentColor" stroke-width="2"/>
+        <circle cx="31" cy="39" r="3.5" fill="currentColor"/><circle cx="49" cy="39" r="3.5" fill="currentColor"/>
+      </svg>`;
+  } else if (kind.includes('sport') || kind.includes('foot') || kind.includes('golf') || kind.includes('soc')) {
+    art = `
+      <svg width="76" height="54" viewBox="0 0 76 54" fill="none" aria-hidden="true">
+        <rect x="10" y="10" width="56" height="34" rx="4" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+        <line x1="38" y1="10" x2="38" y2="44" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+        <circle cx="38" cy="27" r="9" stroke="currentColor" stroke-width="2"/>
+        <circle cx="38" cy="27" r="3" fill="currentColor"/>
+      </svg>`;
+  } else if (kind.includes('action') || kind.includes('shoot')) {
+    art = `
+      <svg width="72" height="54" viewBox="0 0 72 54" fill="none" aria-hidden="true">
+        <circle cx="36" cy="27" r="16" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+        <circle cx="36" cy="27" r="8" stroke="currentColor" stroke-width="2"/>
+        <path d="M36 6v9M36 39v9M15 27h9M48 27h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>`;
+  } else if (kind.includes('horror')) {
+    art = `
+      <svg width="72" height="54" viewBox="0 0 72 54" fill="none" aria-hidden="true">
+        <path d="M44 12a15 15 0 1 0 14 20 12 12 0 1 1-14-20Z" fill="rgba(255,255,255,0.08)" stroke="currentColor" stroke-width="2"/>
+        <circle cx="29" cy="28" r="2" fill="currentColor"/><circle cx="36" cy="28" r="2" fill="currentColor"/>
+      </svg>`;
+  } else if (kind.includes('puzzle') || kind.includes('word') || kind.includes('logic')) {
+    art = `
+      <svg width="72" height="54" viewBox="0 0 72 56" fill="none" aria-hidden="true">
+        <rect x="12" y="8" width="20" height="20" rx="4" fill="rgba(255,255,255,0.06)" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="40" y="8" width="20" height="20" rx="4" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+        <rect x="12" y="34" width="20" height="16" rx="4" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+        <rect x="40" y="34" width="20" height="16" rx="4" fill="currentColor"/>
+      </svg>`;
+  } else if (kind.includes('strategy') || kind.includes('board')) {
+    art = `
+      <svg width="72" height="54" viewBox="0 0 72 56" fill="none" aria-hidden="true">
+        <polygon points="36,8 58,20 58,40 36,52 14,40 14,20" fill="rgba(255,255,255,0.06)" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="36" cy="30" r="7" fill="currentColor"/>
+      </svg>`;
+  } else if (kind.includes('stickman') || kind.includes('platform')) {
+    art = `
+      <svg width="72" height="54" viewBox="0 0 72 56" fill="none" aria-hidden="true">
+        <line x1="36" y1="6" x2="48" y2="20" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/>
+        <circle cx="28" cy="18" r="5" fill="#F8FAFC"/>
+        <path d="M28 23 L32 34 L24 46 M32 34 L42 42 M26 27 L44 21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+  } else if (kind.includes('adv') || kind.includes('sim')) {
+    art = `
+      <svg width="72" height="54" viewBox="0 0 72 54" fill="none" aria-hidden="true">
+        <circle cx="36" cy="27" r="17" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+        <polygon points="36,14 41,27 36,40 31,27" fill="currentColor"/>
+      </svg>`;
   }
-  if (svgType === 'puzzle') {
-    return `
-      <div class="game-thumb-fallback">
-        <svg width="72" height="56" viewBox="0 0 72 56" fill="none" aria-hidden="true">
-          <rect x="12" y="8" width="20" height="20" rx="4" fill="#1E293B" stroke="#F59E0B" stroke-width="1.5"/>
-          <rect x="40" y="8" width="20" height="20" rx="4" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
-          <rect x="12" y="34" width="20" height="16" rx="4" fill="#334155" stroke="#64748B" stroke-width="1.5"/>
-          <rect x="40" y="34" width="20" height="16" rx="4" fill="#F59E0B"/>
-        </svg>
-        <span>${safeTitle}</span>
-      </div>
-    `;
-  }
-  if (svgType === 'strategy') {
-    return `
-      <div class="game-thumb-fallback">
-        <svg width="72" height="56" viewBox="0 0 72 56" fill="none" aria-hidden="true">
-          <polygon points="36,8 58,20 58,40 36,52 14,40 14,20" fill="#1E293B" stroke="#F59E0B" stroke-width="1.8"/>
-          <circle cx="36" cy="30" r="7" fill="#F59E0B"/>
-        </svg>
-        <span>${safeTitle}</span>
-      </div>
-    `;
-  }
-  if (svgType === 'stickman') {
-    return `
-      <div class="game-thumb-fallback">
-        <svg width="72" height="56" viewBox="0 0 72 56" fill="none" aria-hidden="true">
-          <line x1="36" y1="6" x2="48" y2="20" stroke="#F59E0B" stroke-width="2" stroke-dasharray="3 2"/>
-          <circle cx="28" cy="18" r="5" fill="#F8FAFC"/>
-          <path d="M28 23 L32 34 L24 46 M32 34 L42 42 M26 27 L44 21" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>${safeTitle}</span>
-      </div>
-    `;
-  }
+
   return `
     <div class="game-thumb-fallback">
-      <svg width="56" height="48" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="1.5" aria-hidden="true">
-        <rect x="2" y="6" width="20" height="12" rx="3"/>
-        <path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>
-      </svg>
-      <span>${safeTitle}</span>
+      <div class="game-thumb-fallback-art">${art}</div>
+      <span class="game-thumb-fallback-title">${safeTitle}</span>
+      <span class="game-thumb-fallback-cat">${safeCat}</span>
     </div>
   `;
 }
@@ -503,6 +587,7 @@ function getFilteredGames() {
     const searchable = [
       game.title,
       game.category,
+      game.provider,
       game.controls,
       game.description,
       ...(game.categories || []),
@@ -519,9 +604,32 @@ function getFilteredGames() {
     list.sort((a, b) => a.title.localeCompare(b.title));
   } else if (state.sortOrder === 'za') {
     list.sort((a, b) => b.title.localeCompare(a.title));
+  } else if (state.sortOrder === 'saved') {
+    list.sort((a, b) => {
+      const aSaved = state.progressMap.has(a.id) ? 1 : 0;
+      const bSaved = state.progressMap.has(b.id) ? 1 : 0;
+      if (aSaved !== bSaved) return bSaved - aSaved;
+      return a.title.localeCompare(b.title);
+    });
   }
 
   return list;
+}
+
+function getHeroPool() {
+  if (!state.games.length) return [];
+  const featured = state.games.filter((g) => g.featured);
+  const popular = state.games.filter((g) => g.popular && !g.featured);
+  const combined = [...featured, ...popular];
+  if (combined.length > 0) return combined.slice(0, 6);
+  return state.games.slice(0, 6);
+}
+
+function getActiveHeroGame() {
+  const pool = getHeroPool();
+  if (!pool.length) return null;
+  const idx = ((state.heroIndex % pool.length) + pool.length) % pool.length;
+  return { game: pool[idx], idx, pool };
 }
 
 function syncCategoryControls() {
@@ -542,10 +650,32 @@ function syncCategoryControls() {
   });
 }
 
+function syncCategoryCounts() {
+  if (!state.games.length) return;
+  els.filterTabs.forEach((tab) => {
+    const cat = tab.dataset.category;
+    if (!cat) return;
+    const count = state.games.filter((g) => matchesCategoryFilter(g, cat)).length;
+    let badge = tab.querySelector('.filter-tab-count');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'filter-tab-count tabular-nums';
+      tab.appendChild(badge);
+    }
+    badge.textContent = String(count);
+  });
+}
+
 function setCategory(category) {
   state.activeCategory = category;
   state.visibleLimit = PAGE_SIZE;
   syncCategoryControls();
+  const activeTab = Array.from(els.filterTabs).find((t) => t.dataset.category === category);
+  if (activeTab) {
+    try {
+      activeTab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    } catch {}
+  }
   renderHero();
   renderSnapshotBar();
   renderShelves();
@@ -560,12 +690,25 @@ function toggleFavorite(gameId) {
   }
   saveFavorites();
   updateTheaterFavoriteButton();
+  updateHeroFavoriteButton();
+  syncCategoryCounts();
   renderShelves();
   renderCatalog();
 }
 
+function updateHeroFavoriteButton() {
+  if (!els.heroFavBtn) return;
+  const active = getActiveHeroGame();
+  const featured = active?.game;
+  if (!featured) return;
+  const isFav = state.favorites.has(featured.id);
+  els.heroFavBtn.classList.toggle('is-favorited', isFav);
+  els.heroFavBtn.setAttribute('aria-pressed', String(isFav));
+  els.heroFavBtn.textContent = isFav ? 'Saved' : 'Save';
+}
+
 function updateTheaterFavoriteButton() {
-  if (!state.currentGameId) return;
+  if (!state.currentGameId || !els.favoriteTheaterBtn || !els.favoriteTheaterLabel) return;
   const isFav = state.favorites.has(state.currentGameId);
   els.favoriteTheaterBtn.classList.toggle('is-favorited', isFav);
   els.favoriteTheaterBtn.setAttribute('aria-pressed', String(isFav));
@@ -574,22 +717,26 @@ function updateTheaterFavoriteButton() {
 
 function populateTheaterProgressForm(game) {
   const existing = state.progressMap.get(game.id);
-  els.progressStatusInput.value = existing?.status || 'playing';
-  els.progressLevelInput.value = existing?.level || '';
-  els.progressScoreInput.value = existing?.bestScore || '';
-  els.progressNoteInput.value = existing?.checkpointNote || '';
-  els.progressFeedback.classList.add('is-hidden');
-  els.progressFeedback.classList.remove('is-error');
+  if (els.progressStatusInput) els.progressStatusInput.value = existing?.status || 'playing';
+  if (els.progressLevelInput) els.progressLevelInput.value = existing?.level || '';
+  if (els.progressScoreInput) els.progressScoreInput.value = existing?.bestScore || '';
+  if (els.progressNoteInput) els.progressNoteInput.value = existing?.checkpointNote || '';
+  els.progressFeedback?.classList.add('is-hidden');
+  els.progressFeedback?.classList.remove('is-error');
 
   if (state.user) {
-    els.progressSyncHint.textContent = `Cloud save enabled for ${
-      state.userProfile?.displayName || state.user.displayName || 'your account'
-    }.`;
-    els.progressSigninInlineBtn.classList.add('is-hidden');
+    if (els.progressSyncHint) {
+      els.progressSyncHint.textContent = `Cloud save enabled for ${
+        state.userProfile?.displayName || state.user.displayName || 'your account'
+      }.`;
+    }
+    els.progressSigninInlineBtn?.classList.add('is-hidden');
   } else {
-    els.progressSyncHint.textContent =
-      'Saving locally on this browser. Sign in to sync progress across devices.';
-    els.progressSigninInlineBtn.classList.remove('is-hidden');
+    if (els.progressSyncHint) {
+      els.progressSyncHint.textContent =
+        'Saving locally on this browser. Sign in to sync progress across devices.';
+    }
+    els.progressSigninInlineBtn?.classList.remove('is-hidden');
   }
 }
 
@@ -600,13 +747,15 @@ function launchGame(gameId) {
   state.currentGameId = game.id;
   recordRecent(game.id);
 
-  els.heroSection.classList.add('is-hidden');
-  els.snapshotBar.classList.add('is-hidden');
-  els.theaterSection.classList.remove('is-hidden');
+  els.heroSection?.classList.add('is-hidden');
+  els.snapshotBar?.classList.add('is-hidden');
+  els.theaterSection?.classList.remove('is-hidden');
 
-  els.theaterTitle.textContent = game.title;
-  els.theaterSubtitle.textContent = [game.category, game.controls].filter(Boolean).join(' · ');
-  els.theaterDescription.textContent = game.description || '';
+  if (els.theaterTitle) els.theaterTitle.textContent = game.title;
+  if (els.theaterSubtitle) {
+    els.theaterSubtitle.textContent = [game.category, game.controls, game.provider].filter(Boolean).join(' · ');
+  }
+  if (els.theaterDescription) els.theaterDescription.textContent = game.description || '';
 
   updateTheaterFavoriteButton();
   populateTheaterProgressForm(game);
@@ -615,20 +764,24 @@ function launchGame(gameId) {
   renderShelves();
   renderCatalog();
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  try {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch {
+    window.scrollTo(0, 0);
+  }
 }
 
 function showStageError(message) {
   clearEmbedTimer();
-  els.stageLoading.classList.add('is-hidden');
-  els.stageErrorMsg.textContent = message;
-  els.stageError.classList.remove('is-hidden');
+  els.stageLoading?.classList.add('is-hidden');
+  if (els.stageErrorMsg) els.stageErrorMsg.textContent = message;
+  els.stageError?.classList.remove('is-hidden');
 }
 
 function mountGameIframe(game) {
   clearEmbedTimer();
-  els.iframeMount.innerHTML = '';
-  els.stageError.classList.add('is-hidden');
+  if (els.iframeMount) els.iframeMount.innerHTML = '';
+  els.stageError?.classList.add('is-hidden');
 
   const iframe = createIframeFromJsonString(game.iframe, game.title);
   if (!iframe) {
@@ -636,8 +789,8 @@ function mountGameIframe(game) {
     return;
   }
 
-  els.stageLoadingTitle.textContent = `Loading ${game.title}...`;
-  els.stageLoading.classList.remove('is-hidden');
+  if (els.stageLoadingTitle) els.stageLoadingTitle.textContent = `Loading ${game.title}...`;
+  els.stageLoading?.classList.remove('is-hidden');
 
   const startMs = Date.now();
 
@@ -649,7 +802,7 @@ function mountGameIframe(game) {
 
   iframe.addEventListener('load', () => {
     clearEmbedTimer();
-    els.stageLoading.classList.add('is-hidden');
+    els.stageLoading?.classList.add('is-hidden');
 
     const elapsed = Date.now() - startMs;
     try {
@@ -679,17 +832,34 @@ function mountGameIframe(game) {
     showStageError(`${game.title} could not be loaded. Its server or your network may block embedding.`);
   });
 
-  els.iframeMount.appendChild(iframe);
+  els.iframeMount?.appendChild(iframe);
+}
+
+function setStageFullscreen(active) {
+  state.stageFullscreen = Boolean(active);
+  els.theaterSection?.classList.toggle('is-stage-fullscreen', state.stageFullscreen);
+  els.stageExitFullscreenBtn?.classList.toggle('is-hidden', !state.stageFullscreen);
+  try {
+    document.body.style.overflow = state.stageFullscreen ? 'hidden' : '';
+  } catch {}
+}
+
+function exitAnyFullscreen() {
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+  setStageFullscreen(false);
 }
 
 function closeTheater() {
+  exitAnyFullscreen();
   clearEmbedTimer();
   stopSessionTimer();
   state.currentGameId = null;
-  els.iframeMount.innerHTML = '';
-  els.stageLoading.classList.add('is-hidden');
-  els.stageError.classList.add('is-hidden');
-  els.theaterSection.classList.add('is-hidden');
+  if (els.iframeMount) els.iframeMount.innerHTML = '';
+  els.stageLoading?.classList.add('is-hidden');
+  els.stageError?.classList.add('is-hidden');
+  els.theaterSection?.classList.add('is-hidden');
   renderHero();
   renderSnapshotBar();
   renderShelves();
@@ -698,9 +868,6 @@ function closeTheater() {
 
 function launchRandomGame() {
   if (!state.games.length) return;
-  if (state.activeCategory === 'account' || state.activeCategory === 'social') {
-    setCategory('all');
-  }
   const pool =
     state.games.length > 1 && state.currentGameId
       ? state.games.filter((g) => g.id !== state.currentGameId)
@@ -711,38 +878,79 @@ function launchRandomGame() {
 
 function renderHero() {
   if (!els.heroSection) return;
-  const featured = state.games.find((g) => g.featured) || state.games[0];
+  const active = getActiveHeroGame();
 
-  if (!featured || state.currentGameId) {
+  if (!active || state.currentGameId) {
     els.heroSection.classList.add('is-hidden');
     return;
   }
 
+  const { game: featured, idx, pool } = active;
   els.heroSection.classList.remove('is-hidden');
+  if (els.heroKicker) {
+    els.heroKicker.textContent = `Featured Activity · ${featured.category || 'Study Break'}`;
+  }
   if (els.heroTitle) els.heroTitle.textContent = featured.title;
   if (els.heroDescription) els.heroDescription.textContent = featured.description || '';
   if (els.heroPlayBtn) els.heroPlayBtn.textContent = `Play ${featured.title}`;
   if (els.heroControlsHint) {
-    els.heroControlsHint.textContent = [featured.category, featured.controls].filter(Boolean).join(' · ');
+    els.heroControlsHint.textContent = [featured.controls, featured.provider].filter(Boolean).join(' · ');
+  }
+  if (els.heroCounter) {
+    els.heroCounter.textContent = `${idx + 1} / ${pool.length}`;
   }
 
+  if (els.heroDots) {
+    els.heroDots.innerHTML = pool
+      .map(
+        (g, i) => `
+          <button
+            type="button"
+            class="hero-dot-btn${i === idx ? ' is-active' : ''}"
+            data-hero-idx="${i}"
+            aria-label="Show featured game ${escapeHtml(g.title)}"
+            aria-pressed="${String(i === idx)}"
+          ></button>
+        `
+      )
+      .join('');
+  }
+
+  updateHeroFavoriteButton();
+
   if (els.heroMediaTrigger && els.heroImage) {
+    const existingFallback = els.heroMediaTrigger.querySelector('.hero-fallback-wrap');
+    if (existingFallback) existingFallback.remove();
+
     if (featured.thumbnail) {
-      els.heroMediaTrigger.innerHTML = '';
       els.heroImage.src = featured.thumbnail;
       els.heroImage.alt = `${featured.title} cover artwork`;
       els.heroImage.classList.remove('is-hidden');
-      els.heroMediaTrigger.appendChild(els.heroImage);
+      els.heroImage.onerror = () => {
+        els.heroImage.classList.add('is-hidden');
+        if (!els.heroMediaTrigger.querySelector('.hero-fallback-wrap')) {
+          els.heroMediaTrigger.insertAdjacentHTML(
+            'afterbegin',
+            `<div class="hero-fallback-wrap">${getSvgFallbackMarkup(featured.svgType, featured.title, featured.category)}</div>`
+          );
+        }
+      };
     } else {
       els.heroImage.removeAttribute('src');
       els.heroImage.classList.add('is-hidden');
-      els.heroMediaTrigger.innerHTML = getSvgFallbackMarkup(featured.svgType, featured.title);
+      els.heroMediaTrigger.insertAdjacentHTML(
+        'afterbegin',
+        `<div class="hero-fallback-wrap">${getSvgFallbackMarkup(featured.svgType, featured.title, featured.category)}</div>`
+      );
     }
   }
 
   const triggerPlay = () => launchGame(featured.id);
   if (els.heroPlayBtn) els.heroPlayBtn.onclick = triggerPlay;
   if (els.heroMediaTrigger) els.heroMediaTrigger.onclick = triggerPlay;
+  if (els.heroFavBtn) {
+    els.heroFavBtn.onclick = () => toggleFavorite(featured.id);
+  }
 }
 
 function renderSnapshotBar() {
@@ -769,19 +977,18 @@ function renderCardMarkup(game) {
   const saved = state.progressMap.get(game.id);
   const thumbMarkup = game.thumbnail
     ? `<img src="${escapeHtml(game.thumbnail)}" alt="${escapeHtml(game.title)} cover art" referrerpolicy="no-referrer" loading="lazy" />`
-    : getSvgFallbackMarkup(game.svgType, game.title);
+    : getSvgFallbackMarkup(game.svgType, game.title, game.category);
 
-  const progressParts = [];
+  const metaParts = [game.category || game.provider].filter(Boolean);
   if (saved) {
-    if (saved.level) progressParts.push(saved.level);
-    if (saved.bestScore) progressParts.push(`Best ${saved.bestScore}`);
-    if (!saved.level && !saved.bestScore) {
-      progressParts.push(STATUS_LABELS[saved.status] || 'Saved');
-    }
+    if (saved.level) metaParts.push(saved.level);
+    else if (saved.bestScore) metaParts.push(`Best ${saved.bestScore}`);
+    else metaParts.push(STATUS_LABELS[saved.status] || 'Saved');
+  } else if (game.provider) {
+    metaParts.push(game.provider);
   }
-  const progressText = progressParts.join(' · ');
 
-  let playLabel = 'Play Game';
+  let playLabel = 'Play';
   if (isPlaying) playLabel = 'Playing Now';
   else if (saved) playLabel = 'Resume';
 
@@ -789,6 +996,9 @@ function renderCardMarkup(game) {
     <article class="game-card${isPlaying ? ' is-playing' : ''}" data-game-id="${escapeHtml(game.id)}">
       <div class="game-thumb-wrap" data-launch-id="${escapeHtml(game.id)}" role="button" tabindex="0" aria-label="Play ${escapeHtml(game.title)}">
         ${thumbMarkup}
+        <span class="game-thumb-hover" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </span>
       </div>
       <div class="game-card-body">
         <div class="game-card-header">
@@ -800,20 +1010,22 @@ function renderCardMarkup(game) {
             aria-label="${isFav ? 'Remove from favorites' : 'Save to favorites'}"
             aria-pressed="${String(isFav)}"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
             </svg>
           </button>
         </div>
         <p class="game-card-meta">
-          <span>${escapeHtml(game.category || '')}</span>
-          ${
-            progressText
-              ? `<span aria-hidden="true"> · </span><span class="game-card-progress-line${
-                  saved?.status === 'completed' ? ' is-completed' : ''
-                }">${escapeHtml(progressText)}</span>`
-              : ''
-          }
+          ${metaParts
+            .map((part, idx) => {
+              const isProgressPart = saved && idx === 1;
+              return `${idx > 0 ? '<span aria-hidden="true"> · </span>' : ''}<span${
+                isProgressPart
+                  ? ` class="game-card-progress-line${saved?.status === 'completed' ? ' is-completed' : ''}"`
+                  : ''
+              }>${escapeHtml(part)}</span>`;
+            })
+            .join('')}
         </p>
         <p class="game-card-desc">${escapeHtml(game.description)}</p>
         <div class="game-card-footer">
@@ -834,7 +1046,7 @@ function attachImageFallbacks(container) {
       const game = state.games.find((g) => g.id === id);
       const wrap = img.parentElement;
       if (wrap && game) {
-        wrap.innerHTML = getSvgFallbackMarkup(game.svgType, game.title);
+        wrap.innerHTML = getSvgFallbackMarkup(game.svgType, game.title, game.category);
       }
     });
   });
@@ -882,6 +1094,10 @@ function renderAccountUI() {
   if (user) {
     const displayName = profile?.displayName || user.displayName || user.email?.split('@')[0] || 'Student';
     if (els.authBtnLabel) els.authBtnLabel.textContent = displayName.slice(0, 14);
+    if (els.topbarUserAvatar) {
+      els.topbarUserAvatar.textContent = displayName.charAt(0).toUpperCase() || 'S';
+      els.topbarUserAvatar.classList.remove('is-hidden');
+    }
 
     if (els.accountHeading) {
       els.accountHeading.textContent = `Welcome back, ${displayName}`;
@@ -890,11 +1106,14 @@ function renderAccountUI() {
       els.accountSubtitle.textContent =
         profile?.studyGoal || 'Your saved levels, high scores, and checkpoint codes are synced to your account.';
     }
-    if (els.accountSignedOutBox) els.accountSignedOutBox.classList.add('is-hidden');
-    if (els.accountProfileForm) els.accountProfileForm.classList.remove('is-hidden');
+    els.accountSignedOutBox?.classList.add('is-hidden');
+    els.accountProfileForm?.classList.remove('is-hidden');
 
     if (els.profileAvatarCircle) els.profileAvatarCircle.textContent = displayName.charAt(0).toUpperCase() || 'S';
     if (els.profileEmailText) els.profileEmailText.textContent = user.email || 'Signed in';
+    if (els.profileUidCode) els.profileUidCode.textContent = user.uid;
+    if (els.socialUidCode) els.socialUidCode.textContent = user.uid;
+    els.socialMyUidBar?.classList.remove('is-hidden');
 
     const entries = Array.from(state.progressMap.values());
     const totalMins = entries.reduce((sum, item) => sum + (Number(item.playMinutes) || 0), 0);
@@ -913,15 +1132,17 @@ function renderAccountUI() {
     }
   } else {
     if (els.authBtnLabel) els.authBtnLabel.textContent = 'Sign In';
+    els.topbarUserAvatar?.classList.add('is-hidden');
     if (els.accountHeading) {
-      els.accountHeading.textContent = 'Save your progress in every game';
+      els.accountHeading.textContent = 'My Progress & Cloud Save';
     }
     if (els.accountSubtitle) {
       els.accountSubtitle.textContent =
         'Sign in with Google to keep your levels, high scores, favorites, and checkpoint codes synced across devices.';
     }
-    if (els.accountSignedOutBox) els.accountSignedOutBox.classList.remove('is-hidden');
-    if (els.accountProfileForm) els.accountProfileForm.classList.add('is-hidden');
+    els.accountSignedOutBox?.classList.remove('is-hidden');
+    els.accountProfileForm?.classList.add('is-hidden');
+    els.socialMyUidBar?.classList.add('is-hidden');
   }
 
   renderAccountProgressList();
@@ -934,13 +1155,13 @@ function renderAccountUI() {
           state.userProfile?.displayName || state.user.displayName || 'your account'
         }.`;
       }
-      if (els.progressSigninInlineBtn) els.progressSigninInlineBtn.classList.add('is-hidden');
+      els.progressSigninInlineBtn?.classList.add('is-hidden');
     } else {
       if (els.progressSyncHint) {
         els.progressSyncHint.textContent =
           'Saving locally on this browser. Sign in to sync progress across devices.';
       }
-      if (els.progressSigninInlineBtn) els.progressSigninInlineBtn.classList.remove('is-hidden');
+      els.progressSigninInlineBtn?.classList.remove('is-hidden');
     }
   }
 }
@@ -968,6 +1189,7 @@ function renderAccountProgressList() {
       </div>
     `;
     document.getElementById('progress-empty-browse-btn')?.addEventListener('click', () => {
+      els.accountModal?.classList.add('is-hidden');
       setCategory('all');
     });
     return;
@@ -1005,8 +1227,8 @@ function renderAccountProgressList() {
                 : ''
             }
             <div class="progress-entry-actions">
-              <button type="button" class="btn-primary" data-resume-game-id="${escapeHtml(entry.gameId)}">Resume</button>
-              <button type="button" class="btn-ghost" data-delete-progress-id="${escapeHtml(entry.gameId)}">Remove</button>
+              <button type="button" class="btn-primary btn-sm" data-resume-game-id="${escapeHtml(entry.gameId)}">Resume</button>
+              <button type="button" class="btn-ghost btn-sm" data-delete-progress-id="${escapeHtml(entry.gameId)}">Remove</button>
             </div>
           </div>
         </article>
@@ -1031,13 +1253,11 @@ function renderFriendsList() {
     els.friendsListContainer.innerHTML = `
       <div class="empty-state">
         <h2>Sign in required</h2>
-        <p>Sign in with Google to add friends and chat.</p>
+        <p>Sign in with Google to add friends, compare scores, and chat.</p>
         <button type="button" class="btn-primary" id="friends-signin-btn">Sign In</button>
       </div>
     `;
-    document.getElementById('friends-signin-btn')?.addEventListener('click', () => {
-      els.authModal.classList.remove('is-hidden');
-    });
+    document.getElementById('friends-signin-btn')?.addEventListener('click', openAuthModal);
     return;
   }
 
@@ -1045,7 +1265,7 @@ function renderFriendsList() {
     els.friendsListContainer.innerHTML = `
       <div class="empty-state">
         <h2>No friends added yet</h2>
-        <p>Click "Add Friend" above and enter their Account UID.</p>
+        <p>Share your UID above or click "Add Friend" to enter your friend's Account UID.</p>
       </div>
     `;
     return;
@@ -1060,9 +1280,9 @@ function renderFriendsList() {
             <span class="friend-meta tabular-nums">UID: ${escapeHtml(f.friendUid.slice(0, 10))}...</span>
           </div>
           <div class="friend-actions">
-            <button type="button" class="btn-secondary" data-view-friend-uid="${escapeHtml(f.friendUid)}" data-friend-name="${escapeHtml(f.displayName)}">Progress</button>
-            <button type="button" class="btn-primary" data-chat-friend-uid="${escapeHtml(f.friendUid)}" data-friend-name="${escapeHtml(f.displayName)}">Chat</button>
-            <button type="button" class="btn-ghost" data-remove-friend-uid="${escapeHtml(f.friendUid)}">Remove</button>
+            <button type="button" class="btn-secondary btn-sm" data-view-friend-uid="${escapeHtml(f.friendUid)}" data-friend-name="${escapeHtml(f.displayName)}">Progress</button>
+            <button type="button" class="btn-primary btn-sm" data-chat-friend-uid="${escapeHtml(f.friendUid)}" data-friend-name="${escapeHtml(f.displayName)}">Chat</button>
+            <button type="button" class="btn-ghost btn-sm" data-remove-friend-uid="${escapeHtml(f.friendUid)}">Remove</button>
           </div>
         </div>
       `
@@ -1078,7 +1298,7 @@ function renderChatsSidebar() {
   }
 
   if (state.chats.length === 0) {
-    els.chatRoomsSidebar.innerHTML = '<div class="chat-welcome-msg">No active chats. Start one with a friend!</div>';
+    els.chatRoomsSidebar.innerHTML = '<div class="chat-welcome-msg">No active chats yet.</div>';
     return;
   }
 
@@ -1127,10 +1347,28 @@ function renderMessages() {
 
 function renderCreditsGamesModalList() {
   if (!els.modalCreditsGamesList) return;
-  const sorted = [...state.games].sort((a, b) => a.title.localeCompare(b.title));
+  const q = state.creditsSearchQuery.trim().toLowerCase();
+  const sorted = [...state.games]
+    .filter((game) => {
+      if (!q) return true;
+      return (
+        String(game.title || '').toLowerCase().includes(q) ||
+        String(game.provider || '').toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => a.title.localeCompare(b.title));
+
   if (els.creditsCatalogCount) {
-    els.creditsCatalogCount.textContent = `${sorted.length} Activities`;
+    els.creditsCatalogCount.textContent = q
+      ? `${sorted.length} of ${state.games.length} Activities`
+      : `${state.games.length} Activities`;
   }
+
+  if (sorted.length === 0) {
+    els.modalCreditsGamesList.innerHTML = '<p class="credits-empty-msg">No matching studios or games found.</p>';
+    return;
+  }
+
   els.modalCreditsGamesList.innerHTML = sorted
     .map(
       (game) => `
@@ -1154,7 +1392,11 @@ function renderThemeSwatches(activeThemeId) {
         style="--theme-color: ${t.color};"
         title="Apply ${escapeHtml(t.name)} theme"
       >
-        <span class="theme-swatch-circle" style="background-color: ${t.color};"></span>
+        <span class="theme-swatch-preview" aria-hidden="true">
+          <span class="theme-chip-bg" style="background-color: ${t.canvas};"></span>
+          <span class="theme-chip-surf" style="background-color: ${t.surface};"></span>
+          <span class="theme-chip-accent" style="background-color: ${t.color};"></span>
+        </span>
         <div class="theme-swatch-info">
           <span class="theme-swatch-name">${escapeHtml(t.name)}</span>
           <span class="theme-swatch-sub">${escapeHtml(t.sub)}</span>
@@ -1166,45 +1408,56 @@ function renderThemeSwatches(activeThemeId) {
 }
 
 function applyTheme(themeId) {
-  document.documentElement.setAttribute('data-theme', themeId);
+  const valid = THEMES.some((t) => t.id === themeId) ? themeId : 'amber';
+  document.documentElement.setAttribute('data-theme', valid);
   try {
-    localStorage.setItem('studyexams_theme_v1', themeId);
+    localStorage.setItem('studyexams_theme_v1', valid);
   } catch {}
-  renderThemeSwatches(themeId);
+  renderThemeSwatches(valid);
 }
 
 function setTabCloak(title, iconUrl, presetId = '') {
-  document.title = title;
-  if (els.brandLink) {
-    if (presetId && CLOAK_PRESETS[presetId]) {
-      els.brandLink.textContent = CLOAK_PRESETS[presetId].name;
-    } else {
-      els.brandLink.textContent = title.split('—')[0].trim();
-    }
+  const cleanTitle = String(title || '').trim() || 'StudyExams — Practice Quizzes & Study Breaks';
+  document.title = cleanTitle;
+
+  const brandText =
+    presetId && CLOAK_PRESETS[presetId]
+      ? CLOAK_PRESETS[presetId].name
+      : cleanTitle.split('—')[0].trim() || 'StudyExams';
+
+  if (els.brandNameText) {
+    els.brandNameText.textContent = brandText;
+  } else if (els.brandLink) {
+    els.brandLink.textContent = brandText;
+  }
+  const footerName = document.getElementById('footer-site-name');
+  if (footerName) footerName.textContent = brandText;
+
+  if (els.cloakPreviewTitle) {
+    els.cloakPreviewTitle.textContent = cleanTitle;
   }
 
-  const footerName = document.getElementById('footer-site-name');
-  if (footerName) footerName.textContent = els.brandLink?.textContent || 'StudyExams';
-
-  if (iconUrl) {
-    let link = document.getElementById('site-favicon');
-    if (!link) {
-      link = document.createElement('link');
-      link.id = 'site-favicon';
-      link.rel = 'shortcut icon';
-      document.head.appendChild(link);
-    }
-    link.href = iconUrl;
+  const effectiveIcon = iconUrl || CLOAK_PRESETS.default.icon;
+  let link = document.getElementById('site-favicon');
+  if (!link) {
+    link = document.createElement('link');
+    link.id = 'site-favicon';
+    link.rel = 'shortcut icon';
+    document.head.appendChild(link);
+  }
+  link.href = effectiveIcon;
+  if (els.cloakPreviewFavicon) {
+    els.cloakPreviewFavicon.src = effectiveIcon;
   }
 
   try {
-    localStorage.setItem('studyexams_title_v1', title);
-    if (iconUrl) localStorage.setItem('studyexams_icon_v1', iconUrl);
-    if (presetId) localStorage.setItem('studyexams_cloak_preset_v1', presetId);
+    localStorage.setItem('studyexams_title_v1', cleanTitle);
+    localStorage.setItem('studyexams_icon_v1', iconUrl || '');
+    localStorage.setItem('studyexams_cloak_preset_v1', presetId);
   } catch {}
 
   document.querySelectorAll('[data-cloak]').forEach((card) => {
-    card.classList.toggle('is-active', card.dataset.cloak === presetId);
+    card.classList.toggle('is-active', Boolean(presetId) && card.dataset.cloak === presetId);
   });
 }
 
@@ -1267,14 +1520,27 @@ function triggerPanic() {
 
 function updatePanicUI() {
   if (els.settingsPanicKeyDisplay) els.settingsPanicKeyDisplay.textContent = panicState.key;
-  if (els.topbarPanicKey) els.topbarPanicKey.textContent = panicState.key;
-  if (els.theaterPanicKey) els.theaterPanicKey.textContent = panicState.key;
   if (els.settingsPanicUrlInput) els.settingsPanicUrlInput.value = panicState.url;
   if (els.recordKeyStatus) {
     els.recordKeyStatus.classList.toggle('is-hidden', !panicState.isRecording);
   }
   if (els.recordPanicKeyBtn) {
-    els.recordPanicKeyBtn.textContent = panicState.isRecording ? 'Listening for Key...' : 'Click to Record Key';
+    els.recordPanicKeyBtn.textContent = panicState.isRecording ? 'Listening...' : 'Bind Key';
+  }
+}
+
+function setSettingsTab(tabId) {
+  els.settingsTabBtns.forEach((btn) => {
+    const isActive = btn.dataset.settingsTab === tabId;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-selected', String(isActive));
+  });
+  els.settingsPanes.forEach((pane) => {
+    pane.classList.toggle('is-hidden', pane.dataset.settingsPane !== tabId);
+  });
+  if (tabId !== 'panic' && panicState.isRecording) {
+    panicState.isRecording = false;
+    updatePanicUI();
   }
 }
 
@@ -1292,6 +1558,29 @@ function normalizeHttpUrl(raw) {
   return `https://${trimmed}`;
 }
 
+async function copyTextToClipboard(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const temp = document.createElement('textarea');
+    temp.value = text;
+    temp.style.position = 'fixed';
+    temp.style.opacity = '0';
+    document.body.appendChild(temp);
+    temp.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(temp);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 function renderCatalog() {
   if (els.toolbarControls) els.toolbarControls.classList.remove('is-hidden');
   if (els.catalogStatus) els.catalogStatus.classList.remove('is-hidden');
@@ -1300,15 +1589,15 @@ function renderCatalog() {
   if (!els.gamesGrid) return;
 
   if (state.isLoading) {
-    if (els.catalogStatus) els.catalogStatus.textContent = 'Loading...';
+    if (els.catalogStatus) els.catalogStatus.textContent = 'Loading catalog...';
     els.gamesGrid.innerHTML = '';
-    if (els.loadMoreWrap) els.loadMoreWrap.classList.add('is-hidden');
+    els.loadMoreWrap?.classList.add('is-hidden');
     return;
   }
 
   if (state.errorMessage && state.games.length === 0) {
     if (els.catalogStatus) els.catalogStatus.textContent = '';
-    if (els.loadMoreWrap) els.loadMoreWrap.classList.add('is-hidden');
+    els.loadMoreWrap?.classList.add('is-hidden');
     els.gamesGrid.innerHTML = `
       <div class="empty-state">
         <h2>Could not load games</h2>
@@ -1329,7 +1618,7 @@ function renderCatalog() {
 
   if (state.games.length === 0) {
     if (els.catalogStatus) els.catalogStatus.textContent = '0 games in catalog';
-    if (els.loadMoreWrap) els.loadMoreWrap.classList.add('is-hidden');
+    els.loadMoreWrap?.classList.add('is-hidden');
     els.gamesGrid.innerHTML = `
       <div class="empty-state">
         <h2>No games added yet</h2>
@@ -1340,8 +1629,9 @@ function renderCatalog() {
   }
 
   if (filtered.length === 0) {
-    if (els.loadMoreWrap) els.loadMoreWrap.classList.add('is-hidden');
+    els.loadMoreWrap?.classList.add('is-hidden');
     const isFavEmpty = state.activeCategory === 'favorites' && !state.searchQuery.trim();
+    if (els.catalogStatus) els.catalogStatus.textContent = `0 matching activities (${state.games.length} total)`;
     els.gamesGrid.innerHTML = `
       <div class="empty-state">
         <h2>${isFavEmpty ? 'No saved favorites yet' : 'No matching games found'}</h2>
@@ -1356,6 +1646,7 @@ function renderCatalog() {
     document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
       state.searchQuery = '';
       if (els.searchInput) els.searchInput.value = '';
+      els.searchClearBtn?.classList.add('is-hidden');
       setCategory('all');
     });
     return;
@@ -1373,7 +1664,7 @@ function renderCatalog() {
   if (els.loadMoreWrap && els.loadMoreBtn) {
     if (remaining > 0) {
       els.loadMoreWrap.classList.remove('is-hidden');
-      els.loadMoreBtn.textContent = `Load More (${remaining} left)`;
+      els.loadMoreBtn.textContent = `Load More (${remaining} remaining)`;
     } else {
       els.loadMoreWrap.classList.add('is-hidden');
     }
@@ -1425,12 +1716,13 @@ async function fetchLocalGames() {
   throw lastErr || new Error('Could not load games.json');
 }
 
-async function initCatalog() {
+function initCatalog() {
   state.errorMessage = '';
 
   if (Array.isArray(EMBEDDED_GAMES) && EMBEDDED_GAMES.length > 0) {
     state.games = deduplicateGames(EMBEDDED_GAMES);
     state.isLoading = false;
+    syncCategoryCounts();
     renderHero();
     renderSnapshotBar();
     renderShelves();
@@ -1444,41 +1736,98 @@ async function initCatalog() {
   renderShelves();
   renderCatalog();
 
-  try {
-    const localGames = await fetchLocalGames();
-    state.games = deduplicateGames(localGames);
-    state.isLoading = false;
-    renderHero();
-    renderSnapshotBar();
-    renderShelves();
-    renderCatalog();
-    renderCreditsGamesModalList();
-  } catch (err) {
-    state.isLoading = false;
-    state.errorMessage = `Could not load games.json (${err instanceof Error ? err.message : 'network error'}).`;
-    renderSnapshotBar();
-    renderShelves();
-    renderCatalog();
+  fetchLocalGames()
+    .then((localGames) => {
+      state.games = deduplicateGames(localGames);
+      state.isLoading = false;
+      syncCategoryCounts();
+      renderHero();
+      renderSnapshotBar();
+      renderShelves();
+      renderCatalog();
+      renderCreditsGamesModalList();
+    })
+    .catch((err) => {
+      state.isLoading = false;
+      state.errorMessage = `Could not load games.json (${err instanceof Error ? err.message : 'network error'}).`;
+      renderSnapshotBar();
+      renderShelves();
+      renderCatalog();
+    });
+}
+
+function openAuthModal() {
+  els.modalAuthError?.classList.add('is-hidden');
+  els.authNewtabWrap?.classList.add('is-hidden');
+  if (els.authOpenNewtabLink && typeof window !== 'undefined') {
+    els.authOpenNewtabLink.href = window.location.href;
   }
+  els.authModal?.classList.remove('is-hidden');
+}
+
+function friendlyAuthError(error) {
+  const code = String(error?.code || '');
+  const rawMsg = error instanceof Error ? error.message : String(error || '');
+  const text = `${code} ${rawMsg}`.toLowerCase();
+
+  if (text.includes('popup-closed-by-user')) {
+    return { message: 'Sign-in was canceled before completion.', suggestNewTab: false };
+  }
+  if (text.includes('cancelled-popup-request')) {
+    return { message: 'A sign-in popup is already open. Check your browser windows.', suggestNewTab: false };
+  }
+  if (text.includes('popup-blocked') || text.includes('operation-not-supported-in-this-environment')) {
+    return {
+      message: 'Your browser blocked the embedded sign-in popup. Open the app in a new tab below to sign in.',
+      suggestNewTab: true,
+    };
+  }
+  if (text.includes('unauthorized-domain')) {
+    return {
+      message: 'This host domain is not enabled for popup sign-in. Try opening in a new tab or continue locally.',
+      suggestNewTab: true,
+    };
+  }
+  if (text.includes('network-request-failed')) {
+    return {
+      message: 'Network error while reaching Google Sign-In. Check your connection and try again.',
+      suggestNewTab: false,
+    };
+  }
+  return {
+    message: rawMsg || 'Could not sign in right now. You can still play and save locally.',
+    suggestNewTab: text.includes('blocked') || text.includes('storage'),
+  };
 }
 
 async function handleGoogleSignIn() {
-  els.modalAuthError.classList.add('is-hidden');
-  els.modalGoogleSigninBtn.disabled = true;
+  els.modalAuthError?.classList.add('is-hidden');
+  els.authNewtabWrap?.classList.add('is-hidden');
+  if (els.modalGoogleSigninBtn) els.modalGoogleSigninBtn.disabled = true;
+  if (els.modalGoogleSigninLabel) els.modalGoogleSigninLabel.textContent = 'Signing in...';
+
   try {
-    await signInWithGoogle();
-    els.authModal.classList.add('is-hidden');
+    const fb = await getFirebase();
+    if (!fb) {
+      throw new Error('Cloud sign-in is blocked or unavailable in this browser.');
+    }
+    await fb.signInWithGoogle();
+    els.authModal?.classList.add('is-hidden');
   } catch (error) {
-    const msg =
-      error instanceof Error && error.message.includes('popup-closed-by-user')
-        ? 'Sign-in was canceled before completion.'
-        : error instanceof Error
-        ? error.message
-        : 'Could not sign in right now.';
-    els.modalAuthError.textContent = msg;
-    els.modalAuthError.classList.remove('is-hidden');
+    const { message, suggestNewTab } = friendlyAuthError(error);
+    if (suggestNewTab && els.authNewtabWrap) {
+      if (els.authOpenNewtabLink && typeof window !== 'undefined') {
+        els.authOpenNewtabLink.href = window.location.href;
+      }
+      els.authNewtabWrap.classList.remove('is-hidden');
+    }
+    if (els.modalAuthError) {
+      els.modalAuthError.textContent = message;
+      els.modalAuthError.classList.remove('is-hidden');
+    }
   } finally {
-    els.modalGoogleSigninBtn.disabled = false;
+    if (els.modalGoogleSigninBtn) els.modalGoogleSigninBtn.disabled = false;
+    if (els.modalGoogleSigninLabel) els.modalGoogleSigninLabel.textContent = 'Continue with Google';
   }
 }
 
@@ -1505,8 +1854,11 @@ function teardownUserSubscriptions() {
   }
 }
 
-function initAuthSync() {
-  subscribeAuth(async (user) => {
+async function initAuthSync() {
+  const fb = await getFirebase();
+  if (!fb) return;
+
+  fb.subscribeAuth(async (user) => {
     teardownUserSubscriptions();
     state.user = user || null;
     state.userProfile = null;
@@ -1528,10 +1880,10 @@ function initAuthSync() {
     const localProgressSnapshot = new Map(state.progressMap);
 
     try {
-      await ensureUserProfile(user, localFavorites, localRecent);
+      await fb.ensureUserProfile(user, localFavorites, localRecent);
     } catch {}
 
-    state.unsubProfile = subscribeUserProfile(user.uid, (profileData) => {
+    state.unsubProfile = fb.subscribeUserProfile(user.uid, (profileData) => {
       if (!profileData) return;
       state.userProfile = profileData;
 
@@ -1547,11 +1899,13 @@ function initAuthSync() {
 
       renderAccountUI();
       updateTheaterFavoriteButton();
+      updateHeroFavoriteButton();
+      syncCategoryCounts();
       renderShelves();
       renderCatalog();
     });
 
-    state.unsubProgress = subscribeGameProgressList(user.uid, async (cloudItems) => {
+    state.unsubProgress = fb.subscribeGameProgressList(user.uid, async (cloudItems) => {
       const cloudMap = new Map();
       for (const item of cloudItems) {
         cloudMap.set(item.gameId, item);
@@ -1564,7 +1918,7 @@ function initAuthSync() {
               id: gameId,
               title: localEntry.gameTitle || gameId,
             };
-            saveCloudGameProgress(user.uid, gameObj, localEntry, null).catch(() => {});
+            fb.saveCloudGameProgress(user.uid, gameObj, localEntry, null).catch(() => {});
           }
         }
         localProgressSnapshot.clear();
@@ -1576,13 +1930,13 @@ function initAuthSync() {
       renderCatalog();
     });
 
-    state.unsubFriends = subscribeFriends(user.uid, (friendsList) => {
+    state.unsubFriends = fb.subscribeFriends(user.uid, (friendsList) => {
       state.friends = friendsList;
       renderFriendsList();
       renderSnapshotBar();
     });
 
-    state.unsubChats = subscribeChats(user.uid, (chatsList) => {
+    state.unsubChats = fb.subscribeChats(user.uid, (chatsList) => {
       state.chats = chatsList;
       if (!state.activeChatId && chatsList.length > 0) {
         setActiveChat(chatsList[0].id);
@@ -1593,7 +1947,7 @@ function initAuthSync() {
   });
 }
 
-function setActiveChat(chatId) {
+async function setActiveChat(chatId) {
   state.activeChatId = chatId;
   if (state.unsubMessages) {
     state.unsubMessages();
@@ -1601,7 +1955,9 @@ function setActiveChat(chatId) {
   }
   renderChatsSidebar();
   if (chatId) {
-    state.unsubMessages = subscribeMessages(chatId, (msgs) => {
+    const fb = await getFirebase();
+    if (!fb) return;
+    state.unsubMessages = fb.subscribeMessages(chatId, (msgs) => {
       state.messages = msgs;
       renderMessages();
     });
@@ -1625,62 +1981,59 @@ async function handleTheaterProgressSave(e) {
   const payload = {
     gameId: game.id,
     gameTitle: game.title,
-    status: els.progressStatusInput.value || 'playing',
-    level: els.progressLevelInput.value.trim(),
-    bestScore: els.progressScoreInput.value.trim(),
-    checkpointNote: els.progressNoteInput.value.trim(),
+    status: els.progressStatusInput?.value || 'playing',
+    level: els.progressLevelInput?.value.trim() || '',
+    bestScore: els.progressScoreInput?.value.trim() || '',
+    checkpointNote: els.progressNoteInput?.value.trim() || '',
     playMinutes: (Number(existing?.playMinutes) || 0) + elapsedMinutes,
     sessionsCount: (Number(existing?.sessionsCount) || 0) + 1,
     localUpdatedAt: Date.now(),
   };
 
-  els.progressSaveBtn.disabled = true;
-  els.progressFeedback.classList.add('is-hidden');
-  els.progressFeedback.classList.remove('is-error');
+  if (els.progressSaveBtn) els.progressSaveBtn.disabled = true;
+  els.progressFeedback?.classList.add('is-hidden');
+  els.progressFeedback?.classList.remove('is-error');
 
   try {
-    if (state.user?.uid) {
-      await saveCloudGameProgress(state.user.uid, game, payload, existing);
-      els.progressFeedback.textContent = `Saved "${game.title}" to your cloud account.`;
+    const fb = state.user?.uid ? await getFirebase() : null;
+    if (fb && state.user?.uid) {
+      await fb.saveCloudGameProgress(state.user.uid, game, payload, existing);
+      showInlineFeedback(els.progressFeedback, `Saved "${game.title}" to your cloud account.`);
     } else {
       state.progressMap.set(game.id, payload);
       saveLocalProgressMap();
       renderSnapshotBar();
       renderShelves();
       renderCatalog();
-      els.progressFeedback.textContent = `Saved "${game.title}" locally. Sign in anytime to sync to the cloud.`;
+      showInlineFeedback(els.progressFeedback, `Saved "${game.title}" locally. Sign in anytime to sync to the cloud.`);
     }
     startSessionTimer();
-    els.progressFeedback.classList.remove('is-hidden');
   } catch {
-    els.progressFeedback.textContent = 'Could not save progress right now. Please try again.';
-    els.progressFeedback.classList.add('is-error');
-    els.progressFeedback.classList.remove('is-hidden');
+    showInlineFeedback(els.progressFeedback, 'Could not save progress right now. Please try again.', true);
   } finally {
-    els.progressSaveBtn.disabled = false;
+    if (els.progressSaveBtn) els.progressSaveBtn.disabled = false;
   }
 }
 
 async function handleProfileSave(e) {
   e.preventDefault();
   if (!state.user?.uid) return;
-  els.profileSaveBtn.disabled = true;
-  els.profileFeedback.classList.add('is-hidden');
-  els.profileFeedback.classList.remove('is-error');
+  if (els.profileSaveBtn) els.profileSaveBtn.disabled = true;
+  els.profileFeedback?.classList.add('is-hidden');
+  els.profileFeedback?.classList.remove('is-error');
 
   try {
-    await updateUserProfileInfo(state.user.uid, {
-      displayName: els.profileNameInput.value,
-      studyGoal: els.profileGoalInput.value,
+    const fb = await getFirebase();
+    if (!fb) throw new Error('Unavailable');
+    await fb.updateUserProfileInfo(state.user.uid, {
+      displayName: els.profileNameInput?.value || '',
+      studyGoal: els.profileGoalInput?.value || '',
     });
-    els.profileFeedback.textContent = 'Profile updated.';
-    els.profileFeedback.classList.remove('is-hidden');
+    showInlineFeedback(els.profileFeedback, 'Profile updated.');
   } catch {
-    els.profileFeedback.textContent = 'Could not update profile.';
-    els.profileFeedback.classList.add('is-error');
-    els.profileFeedback.classList.remove('is-hidden');
+    showInlineFeedback(els.profileFeedback, 'Could not update profile.', true);
   } finally {
-    els.profileSaveBtn.disabled = false;
+    if (els.profileSaveBtn) els.profileSaveBtn.disabled = false;
   }
 }
 
@@ -1707,6 +2060,24 @@ function handleGridInteraction(container) {
       }
     }
   });
+}
+
+function closeTopModal() {
+  const modals = [
+    els.friendProgressModal,
+    els.authModal,
+    els.creditsModal,
+    els.settingsModal,
+    els.socialModal,
+    els.accountModal,
+  ];
+  for (const modal of modals) {
+    if (modal && !modal.classList.contains('is-hidden')) {
+      modal.classList.add('is-hidden');
+      return true;
+    }
+  }
+  return false;
 }
 
 function bindEvents() {
@@ -1745,6 +2116,7 @@ function bindEvents() {
   });
 
   const handleOpenSocial = () => {
+    renderAccountUI();
     renderFriendsList();
     renderChatsSidebar();
     els.socialModal?.classList.remove('is-hidden');
@@ -1760,8 +2132,7 @@ function bindEvents() {
       renderAccountUI();
       els.accountModal?.classList.remove('is-hidden');
     } else {
-      els.modalAuthError?.classList.add('is-hidden');
-      els.authModal?.classList.remove('is-hidden');
+      openAuthModal();
     }
   });
 
@@ -1769,11 +2140,33 @@ function bindEvents() {
     els.authModal?.classList.add('is-hidden');
   });
 
+  els.authContinueLocalBtn?.addEventListener('click', () => {
+    els.authModal?.classList.add('is-hidden');
+  });
+
   els.modalGoogleSigninBtn?.addEventListener('click', handleGoogleSignIn);
   els.accountSigninModalBtn?.addEventListener('click', handleGoogleSignIn);
-  els.progressSigninInlineBtn?.addEventListener('click', () => {
-    els.modalAuthError?.classList.add('is-hidden');
-    els.authModal?.classList.remove('is-hidden');
+  els.progressSigninInlineBtn?.addEventListener('click', openAuthModal);
+
+  // Copy UID helpers
+  els.copyUidBtn?.addEventListener('click', async () => {
+    if (!state.user?.uid) return;
+    const ok = await copyTextToClipboard(state.user.uid);
+    if (ok && els.copyUidFeedback) {
+      els.copyUidFeedback.classList.remove('is-hidden');
+      setTimeout(() => els.copyUidFeedback?.classList.add('is-hidden'), 1800);
+    }
+  });
+
+  els.socialCopyUidBtn?.addEventListener('click', async () => {
+    if (!state.user?.uid || !els.socialCopyUidBtn) return;
+    const ok = await copyTextToClipboard(state.user.uid);
+    if (ok) {
+      els.socialCopyUidBtn.textContent = 'Copied';
+      setTimeout(() => {
+        if (els.socialCopyUidBtn) els.socialCopyUidBtn.textContent = 'Copy';
+      }, 1800);
+    }
   });
 
   // Modals & Settings events
@@ -1800,6 +2193,10 @@ function bindEvents() {
   els.creditsModalCloseBtn?.addEventListener('click', () => {
     els.creditsModal?.classList.add('is-hidden');
   });
+  els.creditsSearchInput?.addEventListener('input', (e) => {
+    state.creditsSearchQuery = e.target.value;
+    renderCreditsGamesModalList();
+  });
 
   // Settings modal events
   const handleOpenSettings = () => {
@@ -1809,6 +2206,7 @@ function bindEvents() {
     } catch {}
     renderThemeSwatches(currentTheme);
     updatePanicUI();
+    setSettingsTab('theme');
     els.panicUrlFeedback?.classList.add('is-hidden');
     els.settingsCloakFeedback?.classList.add('is-hidden');
     els.settingsModal?.classList.remove('is-hidden');
@@ -1816,7 +2214,16 @@ function bindEvents() {
   els.openSettingsModalBtn?.addEventListener('click', handleOpenSettings);
   els.openSettingsFooterBtn?.addEventListener('click', handleOpenSettings);
   els.settingsModalCloseBtn?.addEventListener('click', () => {
+    panicState.isRecording = false;
+    updatePanicUI();
     els.settingsModal?.classList.add('is-hidden');
+  });
+
+  els.settingsTabBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tabId = btn.dataset.settingsTab || 'theme';
+      setSettingsTab(tabId);
+    });
   });
 
   // Backdrop click-to-close for all modals
@@ -1830,46 +2237,45 @@ function bindEvents() {
   ].forEach((modal) => {
     modal?.addEventListener('click', (e) => {
       if (e.target === modal) {
+        if (modal === els.settingsModal) {
+          panicState.isRecording = false;
+          updatePanicUI();
+        }
         modal.classList.add('is-hidden');
       }
     });
   });
 
-  // Panic button & Keybind handlers
-  els.quickPanicBtn?.addEventListener('click', triggerPanic);
+  // Global keyboard helpers (/ search focus, Escape closes fullscreen/modal)
+  window.addEventListener('keydown', (e) => {
+    if (panicState.isRecording) return;
+    if (e.key === 'Escape' && panicState.key !== 'Escape') {
+      if (state.stageFullscreen) {
+        setStageFullscreen(false);
+        return;
+      }
+      closeTopModal();
+      return;
+    }
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const target = e.target;
+      const isInput =
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+      if (!isInput && els.searchInput) {
+        e.preventDefault();
+        if (state.currentGameId) closeTheater();
+        els.searchInput.focus();
+      }
+    }
+  });
+
+  // Panic Keybind handlers (Settings only)
   els.testPanicBtn?.addEventListener('click', triggerPanic);
 
   els.recordPanicKeyBtn?.addEventListener('click', () => {
     panicState.isRecording = !panicState.isRecording;
     updatePanicUI();
-  });
-
-  document.querySelectorAll('.panic-preset-key').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = btn.dataset.key;
-      if (key) {
-        panicState.key = key;
-        panicState.isRecording = false;
-        try {
-          localStorage.setItem('studyexams_panic_key_v1', key);
-        } catch {}
-        updatePanicUI();
-      }
-    });
-  });
-
-  document.querySelectorAll('.panic-url-preset-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const url = btn.dataset.url;
-      if (url) {
-        panicState.url = url;
-        if (els.settingsPanicUrlInput) els.settingsPanicUrlInput.value = url;
-        try {
-          localStorage.setItem('studyexams_panic_url_v1', url);
-        } catch {}
-        showInlineFeedback(els.panicUrlFeedback, `Safe redirect URL set to ${url}`);
-      }
-    });
   });
 
   els.savePanicUrlBtn?.addEventListener('click', () => {
@@ -1897,13 +2303,22 @@ function bindEvents() {
     }
   });
 
-  // Custom Cloaking & Title submit
+  els.resetCloakBtn?.addEventListener('click', () => {
+    const def = CLOAK_PRESETS.default;
+    setTabCloak(def.title, def.icon, 'default');
+    if (els.settingsTitleInput) els.settingsTitleInput.value = 'StudyExams';
+    if (els.settingsIconInput) els.settingsIconInput.value = '';
+    showInlineFeedback(els.settingsCloakFeedback, 'Reset to default tab name and icon.');
+  });
+
+  // Custom Cloaking & Website Name/URL submit
   els.settingsForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     const customTitle = els.settingsTitleInput?.value.trim() || 'StudyExams';
-    const customIcon = els.settingsIconInput?.value.trim() || '';
+    const rawIcon = els.settingsIconInput?.value.trim() || '';
+    const customIcon = rawIcon ? normalizeHttpUrl(rawIcon) : CLOAK_PRESETS.default.icon;
     setTabCloak(customTitle, customIcon, '');
-    showInlineFeedback(els.settingsCloakFeedback, 'Tab disguise and website name updated!');
+    showInlineFeedback(els.settingsCloakFeedback, 'Website name and icon URL applied.');
   });
 
   // Selectable Theme Swatches (One-click theme application)
@@ -1916,8 +2331,9 @@ function bindEvents() {
     }
   });
 
-  els.signoutBtn?.addEventListener('click', () => {
-    signOutAccount().catch(() => {});
+  els.signoutBtn?.addEventListener('click', async () => {
+    const fb = await getFirebase();
+    fb?.signOutAccount().catch(() => {});
   });
 
   els.theaterProgressForm?.addEventListener('submit', handleTheaterProgressSave);
@@ -1935,7 +2351,8 @@ function bindEvents() {
     if (delBtn) {
       const gameId = delBtn.dataset.deleteProgressId;
       if (state.user?.uid) {
-        await deleteCloudGameProgress(state.user.uid, gameId).catch(() => {});
+        const fb = await getFirebase();
+        await fb?.deleteCloudGameProgress(state.user.uid, gameId).catch(() => {});
       } else {
         state.progressMap.delete(gameId);
         saveLocalProgressMap();
@@ -1964,7 +2381,9 @@ function bindEvents() {
     els.friendAddFeedback?.classList.add('is-hidden');
     els.friendAddFeedback?.classList.remove('is-error');
     try {
-      await addFriend(state.user.uid, fUid, fName);
+      const fb = await getFirebase();
+      if (!fb) throw new Error('Cloud database unavailable.');
+      await fb.addFriend(state.user.uid, fUid, fName);
       if (els.friendUidInput) els.friendUidInput.value = '';
       if (els.friendNameInput) els.friendNameInput.value = '';
       els.addFriendFormWrap?.classList.add('is-hidden');
@@ -1983,7 +2402,8 @@ function bindEvents() {
     if (removeBtn) {
       const fUid = removeBtn.dataset.removeFriendUid;
       if (state.user?.uid) {
-        await removeFriend(state.user.uid, fUid).catch(() => {});
+        const fb = await getFirebase();
+        await fb?.removeFriend(state.user.uid, fUid).catch(() => {});
       }
       return;
     }
@@ -1997,7 +2417,8 @@ function bindEvents() {
       if (existingChat) {
         setActiveChat(existingChat.id);
       } else {
-        const chatId = await createChatRoom([state.user.uid, fUid], false, `Chat with ${fName}`).catch(() => null);
+        const fb = await getFirebase();
+        const chatId = await fb?.createChatRoom([state.user.uid, fUid], false, `Chat with ${fName}`).catch(() => null);
         if (chatId) setActiveChat(chatId);
       }
       return;
@@ -2009,16 +2430,18 @@ function bindEvents() {
       const fName = progressBtn.dataset.friendName;
       if (els.friendModalTitle) els.friendModalTitle.textContent = `${fName}'s Game Progress`;
       if (els.friendModalContent) {
-        els.friendModalContent.innerHTML = '<div class="stage-spinner" style="margin: 20px auto;"></div>';
+        els.friendModalContent.innerHTML = '<div class="stage-spinner modal-center-spinner"></div>';
       }
       els.friendProgressModal?.classList.remove('is-hidden');
 
       try {
-        const progressItems = await fetchFriendProgress(fUid);
+        const fb = await getFirebase();
+        if (!fb) throw new Error('Unavailable');
+        const progressItems = await fb.fetchFriendProgress(fUid);
         if (!els.friendModalContent) return;
         if (progressItems.length === 0) {
           els.friendModalContent.innerHTML =
-            '<p style="text-align:center; color: var(--text-muted); padding: 20px;">No saved game progress found for this friend yet.</p>';
+            '<p class="friend-modal-empty">No saved game progress found for this friend yet.</p>';
         } else {
           els.friendModalContent.innerHTML = progressItems
             .map((item) => {
@@ -2032,7 +2455,7 @@ function bindEvents() {
                 .filter(Boolean)
                 .join(' · ');
               return `
-                <div class="progress-entry-card" style="margin-bottom: 8px;">
+                <div class="progress-entry-card">
                   <div class="progress-entry-body">
                     <h4 class="progress-entry-title">${escapeHtml(t)}</h4>
                     <p class="progress-entry-meta tabular-nums">
@@ -2050,7 +2473,7 @@ function bindEvents() {
       } catch {
         if (els.friendModalContent) {
           els.friendModalContent.innerHTML =
-            '<p style="text-align:center; color: var(--accent-rose); padding: 20px;">Could not load friend progress.</p>';
+            '<p class="friend-modal-error">Could not load friend progress.</p>';
         }
       }
     }
@@ -2075,7 +2498,8 @@ function bindEvents() {
     const senderName = state.userProfile?.displayName || state.user.displayName || 'Student';
 
     if (els.chatInputText) els.chatInputText.value = '';
-    await sendMessage(state.activeChatId, state.user.uid, senderName, text).catch(() => {});
+    const fb = await getFirebase();
+    await fb?.sendMessage(state.activeChatId, state.user.uid, senderName, text).catch(() => {});
   });
 
   els.newGroupBtn?.addEventListener('click', () => {
@@ -2104,7 +2528,9 @@ function bindEvents() {
     const groupName = els.groupNameInput?.value.trim() || 'Study & Gaming Squad';
     const memberUids = [state.user.uid, ...state.friends.map((f) => f.friendUid)];
     try {
-      const chatId = await createChatRoom(memberUids, true, groupName);
+      const fb = await getFirebase();
+      if (!fb) throw new Error('Unavailable');
+      const chatId = await fb.createChatRoom(memberUids, true, groupName);
       if (els.groupNameInput) els.groupNameInput.value = '';
       els.newGroupFormWrap?.classList.add('is-hidden');
       if (chatId) setActiveChat(chatId);
@@ -2115,6 +2541,19 @@ function bindEvents() {
 
   els.searchInput?.addEventListener('input', (e) => {
     state.searchQuery = e.target.value;
+    state.visibleLimit = PAGE_SIZE;
+    els.searchClearBtn?.classList.toggle('is-hidden', !state.searchQuery.trim());
+    renderShelves();
+    renderCatalog();
+  });
+
+  els.searchClearBtn?.addEventListener('click', () => {
+    state.searchQuery = '';
+    if (els.searchInput) {
+      els.searchInput.value = '';
+      els.searchInput.focus();
+    }
+    els.searchClearBtn?.classList.add('is-hidden');
     state.visibleLimit = PAGE_SIZE;
     renderShelves();
     renderCatalog();
@@ -2137,6 +2576,24 @@ function bindEvents() {
 
   els.randomBtn?.addEventListener('click', launchRandomGame);
   els.heroRandomBtn?.addEventListener('click', launchRandomGame);
+
+  els.heroPrevBtn?.addEventListener('click', () => {
+    state.heroIndex -= 1;
+    renderHero();
+  });
+  els.heroNextBtn?.addEventListener('click', () => {
+    state.heroIndex += 1;
+    renderHero();
+  });
+  els.heroDots?.addEventListener('click', (e) => {
+    const dot = e.target.closest('[data-hero-idx]');
+    if (!dot) return;
+    const idx = Number(dot.dataset.heroIdx);
+    if (!Number.isNaN(idx)) {
+      state.heroIndex = idx;
+      renderHero();
+    }
+  });
 
   els.brandLink?.addEventListener('click', (e) => {
     e.preventDefault();
@@ -2161,13 +2618,43 @@ function bindEvents() {
     if (game) mountGameIframe(game);
   });
 
+  els.theaterWideBtn?.addEventListener('click', () => {
+    state.cinemaWide = !state.cinemaWide;
+    els.theaterSection?.classList.toggle('is-cinema-wide', state.cinemaWide);
+    els.theaterWideBtn?.setAttribute('aria-pressed', String(state.cinemaWide));
+    if (els.theaterWideLabel) {
+      els.theaterWideLabel.textContent = state.cinemaWide ? 'Standard Fit' : 'Cinema Fit';
+    }
+  });
+
   els.fullscreenBtn?.addEventListener('click', () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => setStageFullscreen(false));
+      return;
+    }
+    if (state.stageFullscreen) {
+      setStageFullscreen(false);
+      return;
+    }
     const target = els.iframeStage;
     if (!target) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    } else if (target.requestFullscreen) {
-      target.requestFullscreen().catch(() => {});
+    const req = target.requestFullscreen || target.webkitRequestFullscreen;
+    if (typeof req === 'function') {
+      Promise.resolve()
+        .then(() => req.call(target))
+        .catch(() => {
+          setStageFullscreen(true);
+        });
+    } else {
+      setStageFullscreen(true);
+    }
+  });
+
+  els.stageExitFullscreenBtn?.addEventListener('click', exitAnyFullscreen);
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && state.stageFullscreen) {
+      setStageFullscreen(false);
     }
   });
 
@@ -2177,7 +2664,9 @@ function bindEvents() {
       localStorage.removeItem(RECENT_KEY);
     } catch {}
     if (state.user?.uid) {
-      syncUserLibraryLists(state.user.uid, Array.from(state.favorites), []).catch(() => {});
+      getFirebase()
+        .then((fb) => fb?.syncUserLibraryLists(state.user.uid, Array.from(state.favorites), []))
+        .catch(() => {});
     }
     renderShelves();
   });
@@ -2186,8 +2675,18 @@ function bindEvents() {
     state.favorites.clear();
     saveFavorites();
     updateTheaterFavoriteButton();
+    updateHeroFavoriteButton();
+    syncCategoryCounts();
     renderShelves();
     renderCatalog();
+  });
+}
+
+export function startAuthSync() {
+  if (state.authSyncStarted) return Promise.resolve();
+  state.authSyncStarted = true;
+  return initAuthSync().catch((err) => {
+    console.error('Auth sync warning:', err);
   });
 }
 
@@ -2201,6 +2700,16 @@ export function initApp() {
   } catch (err) {
     console.error('loadStoredLists warning:', err);
   }
+
+  try {
+    syncCategoryControls();
+    bindEvents();
+  } catch (err) {
+    console.error('Event binding error:', err);
+  }
+
+  // Render catalog synchronously BEFORE async auth/network work
+  initCatalog();
 
   try {
     initPanicSystem();
@@ -2222,18 +2731,13 @@ export function initApp() {
     console.error('Theme/cloak restore warning:', err);
   }
 
-  try {
-    syncCategoryControls();
-    bindEvents();
-  } catch (err) {
-    console.error('Event binding error:', err);
+  if (typeof window !== 'undefined') {
+    window.__PLAYDECK_UI_BOOTED__ = true;
+    window.__PLAYDECK_START_AUTH__ = startAuthSync;
+    if (typeof window.__PLAYDECK_GET_FIREBASE__ === 'function') {
+      startAuthSync();
+    }
+  } else {
+    startAuthSync();
   }
-
-  try {
-    initAuthSync();
-  } catch (err) {
-    console.error('Auth sync warning:', err);
-  }
-
-  initCatalog();
 }

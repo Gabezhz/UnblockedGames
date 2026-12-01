@@ -129,7 +129,7 @@ export async function signOutAccount() {
 }
 
 export async function ensureUserProfile(user, localFavorites = [], localRecent = []) {
-  if (!user?.uid) return null;
+  if (!db || !user?.uid) return null;
   const userPath = `users/${user.uid}`;
   const userRef = doc(db, 'users', user.uid);
 
@@ -163,6 +163,7 @@ export async function ensureUserProfile(user, localFavorites = [], localRecent =
 }
 
 export function subscribeUserProfile(uid, onData) {
+  if (!db || !uid) return () => {};
   const userPath = `users/${uid}`;
   const userRef = doc(db, 'users', uid);
   return onSnapshot(
@@ -177,6 +178,7 @@ export function subscribeUserProfile(uid, onData) {
 }
 
 export function subscribeGameProgressList(uid, onData) {
+  if (!db || !uid) return () => {};
   const listPath = `users/${uid}/gameProgress`;
   const q = query(collection(db, 'users', uid, 'gameProgress'), where('uid', '==', uid));
   return onSnapshot(
@@ -195,6 +197,7 @@ export function subscribeGameProgressList(uid, onData) {
 }
 
 export async function updateUserProfileInfo(uid, { displayName, studyGoal }) {
+  if (!db || !uid) throw new Error('Cloud database unavailable.');
   const userPath = `users/${uid}`;
   const userRef = doc(db, 'users', uid);
   const safeName = clampString(displayName, 48) || 'Student';
@@ -212,6 +215,7 @@ export async function updateUserProfileInfo(uid, { displayName, studyGoal }) {
 }
 
 export async function syncUserLibraryLists(uid, favorites, recentIds) {
+  if (!db || !uid) return;
   const userPath = `users/${uid}`;
   const userRef = doc(db, 'users', uid);
   try {
@@ -226,6 +230,7 @@ export async function syncUserLibraryLists(uid, favorites, recentIds) {
 }
 
 export async function saveCloudGameProgress(uid, game, progressInput, existingEntry = null) {
+  if (!db) throw new Error('Cloud database unavailable.');
   if (!uid || !game?.id || !VALID_ID_RE.test(game.id)) {
     throw new Error('Invalid user or game identifier for cloud save.');
   }
@@ -278,7 +283,7 @@ export async function saveCloudGameProgress(uid, game, progressInput, existingEn
 }
 
 export async function deleteCloudGameProgress(uid, gameId) {
-  if (!uid || !gameId || !VALID_ID_RE.test(gameId)) return;
+  if (!db || !uid || !gameId || !VALID_ID_RE.test(gameId)) return;
   const docPath = `users/${uid}/gameProgress/${gameId}`;
   try {
     await deleteDoc(doc(db, 'users', uid, 'gameProgress', gameId));
@@ -289,6 +294,7 @@ export async function deleteCloudGameProgress(uid, gameId) {
 
 // Social & Friends
 export function subscribeFriends(uid, onData) {
+  if (!db || !uid) return () => {};
   const path = `users/${uid}/friends`;
   const q = collection(db, 'users', uid, 'friends');
   return onSnapshot(
@@ -305,6 +311,7 @@ export function subscribeFriends(uid, onData) {
 }
 
 export async function addFriend(uid, friendUid, friendName) {
+  if (!db) throw new Error('Cloud database unavailable.');
   if (!uid || !friendUid || !VALID_ID_RE.test(friendUid) || uid === friendUid) {
     throw new Error('Invalid friend ID.');
   }
@@ -323,7 +330,7 @@ export async function addFriend(uid, friendUid, friendName) {
 }
 
 export async function removeFriend(uid, friendUid) {
-  if (!uid || !friendUid) return;
+  if (!db || !uid || !friendUid) return;
   const path = `users/${uid}/friends/${friendUid}`;
   try {
     await deleteDoc(doc(db, 'users', uid, 'friends', friendUid));
@@ -333,7 +340,7 @@ export async function removeFriend(uid, friendUid) {
 }
 
 export async function fetchUserPublicProfile(friendUid) {
-  if (!friendUid || !VALID_ID_RE.test(friendUid)) return null;
+  if (!db || !friendUid || !VALID_ID_RE.test(friendUid)) return null;
   const path = `users/${friendUid}`;
   try {
     const snap = await getDoc(doc(db, 'users', friendUid));
@@ -344,7 +351,7 @@ export async function fetchUserPublicProfile(friendUid) {
 }
 
 export async function fetchFriendProgress(friendUid) {
-  if (!friendUid || !VALID_ID_RE.test(friendUid)) return [];
+  if (!db || !friendUid || !VALID_ID_RE.test(friendUid)) return [];
   const path = `users/${friendUid}/gameProgress`;
   try {
     const q = query(collection(db, 'users', friendUid, 'gameProgress'), where('uid', '==', friendUid));
@@ -359,6 +366,7 @@ export async function fetchFriendProgress(friendUid) {
 
 // Chat & Group Chats
 export function subscribeChats(uid, onData) {
+  if (!db || !uid) return () => {};
   const path = 'chats';
   const q = query(collection(db, 'chats'), where('members', 'array-contains', uid));
   return onSnapshot(
@@ -380,6 +388,7 @@ export function subscribeChats(uid, onData) {
 }
 
 export async function createChatRoom(members, isGroup, groupName) {
+  if (!db) throw new Error('Cloud database unavailable.');
   const path = 'chats';
   try {
     const ref = await addDoc(collection(db, 'chats'), {
@@ -395,6 +404,7 @@ export async function createChatRoom(members, isGroup, groupName) {
 }
 
 export function subscribeMessages(chatId, onData) {
+  if (!db || !chatId) return () => {};
   const path = `chats/${chatId}/messages`;
   const q = query(collection(db, 'chats', chatId, 'messages'));
   return onSnapshot(
@@ -416,6 +426,7 @@ export function subscribeMessages(chatId, onData) {
 }
 
 export async function sendMessage(chatId, senderUid, senderName, text) {
+  if (!db || !chatId) return;
   const path = `chats/${chatId}/messages`;
   try {
     await addDoc(collection(db, 'chats', chatId, 'messages'), {
