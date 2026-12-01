@@ -29,7 +29,7 @@ function getFirebase() {
           resolve();
         };
         window.addEventListener('playdeck:firebase-ready', finish);
-        setTimeout(finish, 1200);
+        setTimeout(finish, 3000);
       });
       if (typeof window.__PLAYDECK_GET_FIREBASE__ === 'function') {
         return window.__PLAYDECK_GET_FIREBASE__();
@@ -39,11 +39,16 @@ function getFirebase() {
     return import(/* @vite-ignore */ devFbPath);
   };
 
-  firebaseModulePromise = tryResolve().catch((err) => {
-    console.error('Firebase module load warning:', err);
-    firebaseModulePromise = null;
-    return null;
-  });
+  firebaseModulePromise = tryResolve()
+    .then((mod) => {
+      if (!mod) firebaseModulePromise = null;
+      return mod;
+    })
+    .catch((err) => {
+      console.error('Firebase module load warning:', err);
+      firebaseModulePromise = null;
+      return null;
+    });
 
   return firebaseModulePromise;
 }
@@ -470,7 +475,7 @@ function createIframeFromJsonString(iframeHtml, fallbackTitle) {
   iframe.setAttribute('mozallowfullscreen', 'true');
   iframe.setAttribute(
     'allow',
-    'fullscreen *; autoplay *; gamepad *; clipboard-write; accelerometer; gyroscope'
+    'fullscreen; autoplay; gamepad; clipboard-write; accelerometer; gyroscope'
   );
 
   const referrerPolicy = parsedIframe.getAttribute('referrerpolicy');
@@ -1967,8 +1972,7 @@ async function setActiveChat(chatId) {
   }
 }
 
-async function handleTheaterProgressSave(e) {
-  e.preventDefault();
+async function handleTheaterProgressSave() {
   if (!state.currentGameId) return;
   const game = state.games.find((g) => g.id === state.currentGameId);
   if (!game) return;
@@ -1981,10 +1985,10 @@ async function handleTheaterProgressSave(e) {
   const payload = {
     gameId: game.id,
     gameTitle: game.title,
-    status: els.progressStatusInput?.value || 'playing',
-    level: els.progressLevelInput?.value.trim() || '',
-    bestScore: els.progressScoreInput?.value.trim() || '',
-    checkpointNote: els.progressNoteInput?.value.trim() || '',
+    status: 'completed',
+    level: existing?.level || 'Completed',
+    bestScore: existing?.bestScore || 'Saved',
+    checkpointNote: existing?.checkpointNote || 'Saved via 1-click',
     playMinutes: (Number(existing?.playMinutes) || 0) + elapsedMinutes,
     sessionsCount: (Number(existing?.sessionsCount) || 0) + 1,
     localUpdatedAt: Date.now(),
@@ -1998,14 +2002,14 @@ async function handleTheaterProgressSave(e) {
     const fb = state.user?.uid ? await getFirebase() : null;
     if (fb && state.user?.uid) {
       await fb.saveCloudGameProgress(state.user.uid, game, payload, existing);
-      showInlineFeedback(els.progressFeedback, `Saved "${game.title}" to your cloud account.`);
+      showInlineFeedback(els.progressFeedback, `Successfully saved "${game.title}"!`);
     } else {
       state.progressMap.set(game.id, payload);
       saveLocalProgressMap();
       renderSnapshotBar();
       renderShelves();
       renderCatalog();
-      showInlineFeedback(els.progressFeedback, `Saved "${game.title}" locally. Sign in anytime to sync to the cloud.`);
+      showInlineFeedback(els.progressFeedback, `Successfully saved "${game.title}"!`);
     }
     startSessionTimer();
   } catch {
@@ -2336,7 +2340,7 @@ function bindEvents() {
     fb?.signOutAccount().catch(() => {});
   });
 
-  els.theaterProgressForm?.addEventListener('submit', handleTheaterProgressSave);
+  els.progressSaveBtn?.addEventListener('click', handleTheaterProgressSave);
   els.accountProfileForm?.addEventListener('submit', handleProfileSave);
 
   els.accountProgressList?.addEventListener('click', async (e) => {

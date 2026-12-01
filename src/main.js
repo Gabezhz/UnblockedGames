@@ -1,3 +1,4 @@
+import './styles.css';
 import { initApp, startAuthSync } from './app.js';
 
 if (typeof window !== 'undefined') {
